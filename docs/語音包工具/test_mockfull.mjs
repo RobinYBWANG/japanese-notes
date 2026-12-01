@@ -204,6 +204,7 @@ const hid = await page.evaluate(() => {
 ok('作答中只有ポイント理解看得到文字選項（圖片題 ' + hid.picN + '、只唸不顯示 ' + hid.hideN + '）',
    hid.shown === 24 - hid.hideN - hid.picN, hid);
 await answerAll(2);
+ok('考試中沒有題目與選項的中文翻譯', await page.locator('.qzh, .cz').count() === 0);
 await page.click('#foot button');
 await page.waitForTimeout(400);
 
@@ -227,6 +228,29 @@ ok('読解有全文翻譯', (await page.textContent('#review')).includes('passZh
    && await page.locator('#review .zh').count() >= 24);
 
 // 三科分頁＋題號表
+// 詳解：題目一句、選項一個中文翻譯（★ 組み立て與「【1】」不翻、圖片題選項只有號碼）；題目和選項可以用滑鼠框選（2026-12-01）
+const zh = await page.evaluate(() => {
+  let qN = 0, cN = 0;
+  paper.sections.forEach((s, si) => s.parts.forEach((pt, pi) => pt.items.forEach((it, ii) => {
+    const k = zk(it.q);
+    if (!/^【\d+】$/.test(k) && !k.includes('★')) qN++;
+    if (!it.img && !k.includes('★')) cN += it.c.length;
+  })));
+  return { q: document.querySelectorAll('#review .qzh').length, qN, c: document.querySelectorAll('#review ol.ch .cz').length, cN };
+});
+ok('詳解：每題都有題目翻譯、每個選項都有中文', zh.q === zh.qN && zh.c === zh.cN && zh.qN > 0, zh);
+const dragSel = async sel => {
+  const el = page.locator(sel).first();
+  await el.scrollIntoViewIfNeeded();
+  const bb = await el.boundingBox();
+  await page.evaluate(() => getSelection().removeAllRanges());
+  await page.mouse.move(bb.x + 2, bb.y + bb.height / 2); await page.mouse.down();
+  await page.mouse.move(bb.x + bb.width - 2, bb.y + bb.height / 2, { steps: 6 }); await page.mouse.up();
+  return page.evaluate(() => getSelection().toString());
+};
+const selQ = await dragSel('#review .rsec:not([hidden]) .q .text'), selC = await dragSel('#review .rsec:not([hidden]) ol.ch:not(.row) li button span:last-child');
+ok('詳解：題目和選項的文字可以用滑鼠框選', selQ.length > 3 && selC.length > 1, [selQ, selC]);
+
 ok('新紀錄帶 v: 2（不再換算）', await page.evaluate(() => loadHist('A')[0].v === 2));
 const rv = await page.evaluate(() => {
   const vis = () => [...document.querySelectorAll('#review .rsec')].map(d => !d.hidden);

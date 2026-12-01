@@ -183,6 +183,10 @@ await page.waitForTimeout(800);
 await page.evaluate(() => stopPlay());
 ok('點播放不噴錯', errors.length === 0);
 
+// 詳解的中文翻譯（題目、選項）考試中不能露出來（2026-12-01）
+ok('考試中看不到題目與選項的中文翻譯', await page.evaluate(() => [...document.querySelectorAll('#quiz .qzh, #quiz .cz')]
+  .every(e => getComputedStyle(e).display === 'none') && document.querySelectorAll('#quiz .cz').length > 0));
+
 // 交卷：180 分制、合格判定、14 個大題的答對數、寫進第 1 回的歷史紀錄
 await page.click('#submit');
 await page.waitForTimeout(500);
@@ -229,6 +233,29 @@ const rv = await page.evaluate(() => ({
 ok('看詳解：' + N + ' 題已批改、進入交卷後狀態', rv.shown && rv.cards === N && rv.marks === N && rv.ans === N);
 ok('看詳解：錯題標紅與作答一致、成績卡有日期與分數', rv.wrong === rv.wrongExpected && rv.title && /\d+ \/ 180/.test(rv.score));
 ok('看詳解的題目與交卷時那份相同', rv.keys.join() === ex1.keys.join());
+
+// 詳解：題目一句、選項一個中文翻譯（★ 組み立て與「【1】」不翻、圖片題選項只有號碼）；題目和選項可以用滑鼠框選（2026-12-01）
+const zh = await page.evaluate(() => {
+  const vis = e => getComputedStyle(e).display !== 'none';
+  const cards = qs.map((q, i) => ({ q, el: document.getElementById('c' + i) }));
+  const needQ = cards.filter(o => !/^【\d+】$/.test(zk(o.q.q)) && !zk(o.q.q).includes('★'));
+  const needC = cards.filter(o => !o.q.img && !zk(o.q.q).includes('★'));
+  return { q: needQ.filter(o => o.el.querySelector('.qzh') && vis(o.el.querySelector('.qzh'))).length, qN: needQ.length,
+           c: needC.reduce((a, o) => a + [...o.el.querySelectorAll('.ch .cz')].filter(vis).length, 0),
+           cN: needC.reduce((a, o) => a + o.q.c.length, 0) };
+});
+ok('詳解：每題都有題目翻譯、每個選項都有中文', zh.q === zh.qN && zh.c === zh.cN && zh.qN > 0, zh);
+const dragSel = async sel => {
+  const el = page.locator(sel).first();
+  await el.scrollIntoViewIfNeeded();
+  const bb = await el.boundingBox();
+  await page.evaluate(() => getSelection().removeAllRanges());
+  await page.mouse.move(bb.x + 2, bb.y + bb.height / 2); await page.mouse.down();
+  await page.mouse.move(bb.x + bb.width - 2, bb.y + bb.height / 2, { steps: 6 }); await page.mouse.up();
+  return page.evaluate(() => getSelection().toString());
+};
+const selQ = await dragSel('#quiz .card:not(.hide) .qtext'), selC = await dragSel('#quiz .choices:not(.row) .ch > span:last-child');
+ok('詳解：題目和選項的文字可以用滑鼠框選', selQ.length > 3 && selC.length > 1, [selQ, selC]);
 
 // 重考這一回：題目、選項順序都跟第一次一樣
 await page.click('#again');

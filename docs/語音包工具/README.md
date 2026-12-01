@@ -14,6 +14,8 @@
 | n4-mock-easy | `mock_audio.py ../n4-mock-easy.html --prune` | test_n4mock.mjs |
 | n5-mock-full | `mockfull_audio.py`（自己的讀音規則＋語速 0.85） | test_mockfull.mjs |
 
+- **三個模擬考的詳解翻譯**（2026-12-01）：題目一句、選項一個中文，寫在 `mock_zh.tsv`（日文<TAB>中文，三個考試共用），`embed_mock_zh.py` 嵌進三頁的 `<script id="zh-data">`；`mock_zh_check.mjs` 列缺的（`--todo` 輸出待填清單）。同一個日文只有一個翻譯，同音多義的選項（きます＝来／着）要把意思都寫進去。
+
 - **讀音修正 `read_fix.py`**：export_missing_clips／mock_audio／n5vocab_audio／n5grammar_audio 共用。
   key 仍是原文，只有送給引擎的文字換掉。引擎念錯的字（何ですか→なにですか、はち→わち、夜市→やじ…）
   一律加在這裡，不要各支各自寫。
