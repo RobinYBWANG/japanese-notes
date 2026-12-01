@@ -2780,7 +2780,12 @@ function seededShuffle(arr, key){
 function shuffleChoices(q){
   var idx = q.c.map(function(_, i){ return i; });
   if (!q.fixed) seededShuffle(idx, keyOf(q));   // 圖片題的 1〜4 對應圖上的格子，不能洗
+  /* ★組み立て題在題庫裡是照正確語序寫的；洗完剛好沒動就轉一格，不然選項照順序排等於直接給答案（2026-12-01 修）。
+     rot 給舊紀錄換算用：那時這幾題是照原順序作答的。 */
+  var rot = false;
+  if (!q.fixed && q.q.indexOf('class="star"') >= 0 && idx.every(function(v, i){ return v === i; })){ idx.push(idx.shift()); rot = true; }
   return {
+    rot:rot,
     sec:q.sec, type:q.type, pass:q.pass, passZh:q.passZh, scene:q.scene,
     audio:q.audio, readChoices:q.readChoices, img:q.img, fixed:q.fixed, q:q.q, e:q.e,
     c: idx.map(function(i){ return q.c[i]; }),
@@ -3141,7 +3146,7 @@ function submit(auto){
   $("submit").disabled = true;
   try { localStorage.removeItem(RUN_KEY); } catch(e){}
   var g = gradeOf(qs, picked);
-  var rec = { at: Date.now(), auto: !!auto, picked: picked, total: g.total, know: g.know, listen: g.listen, pass: g.passed };
+  var rec = { v: 2, at: Date.now(), auto: !!auto, picked: picked, total: g.total, know: g.know, listen: g.listen, pass: g.passed };
   var hist = loadHist(paperNo); hist.unshift(rec); saveHist(paperNo, hist);
   var done = secStats(), n = picked.filter(function(v){ return v !== null; }).length;
   track("exam_finish", Object.assign({ paper: paperName(paperNo), score: g.total, passed: g.passed ? "yes" : "no", time_up: auto ? "yes" : "no",
@@ -3157,7 +3162,9 @@ function showReview(p, i){
   if (!rec || rec.void) return;
   stopPlay();
   paperNo = p;
-  qs = PAPERS[p].map(shuffleChoices); picked = rec.picked; submitted = true;
+  qs = PAPERS[p].map(shuffleChoices); submitted = true;
+  // 2026-12-01 以前的紀錄（沒有 v）：轉過一格的★題，當時的第 n 個現在在 (n+3)%4
+  picked = rec.v >= 2 ? rec.picked : rec.picked.map(function(v, i){ return v != null && qs[i].rot ? (v + 3) % 4 : v; });
   render();
   $("start").classList.add("hide");
   $("bar").classList.add("hide");

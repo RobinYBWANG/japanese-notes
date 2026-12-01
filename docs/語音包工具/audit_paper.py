@@ -246,9 +246,14 @@ for sec in P['sections']:
 for tag, sec, part, it in qs:
     if 'class="star"' not in it.get('q', ''):
         continue
-    if it['a'] != 2:
-        B(tag, '★ 不在第三格（a=%d）' % it['a'])
-    joined = ' '.join(it['c'])
+    od = it.get('order')
+    if not od or sorted(od) != list(range(len(it['c']))):
+        B(tag, '★ 題沒有 order（正確語序）'); continue
+    if it['a'] != od[2]:
+        B(tag, '★ 的答案不是語序的第三個（a=%d）' % it['a'])
+    if od == list(range(len(it['c']))):
+        B(tag, '★ 題的選項剛好照正確語序排')
+    joined = ' '.join(it['c'][i] for i in od)
     plain = re.sub(r'<[^>]+>', '', it['e']).replace('　', ' ')
     if joined.replace(' ', '') not in plain.replace(' ', ''):
         B(tag, '解說裡的正確語序和選項對不上')

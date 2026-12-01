@@ -251,7 +251,11 @@ const dragSel = async sel => {
 const selQ = await dragSel('#review .rsec:not([hidden]) .q .text'), selC = await dragSel('#review .rsec:not([hidden]) ol.ch:not(.row) li button span:last-child');
 ok('詳解：題目和選項的文字可以用滑鼠框選', selQ.length > 3 && selC.length > 1, [selQ, selC]);
 
-ok('新紀錄帶 v: 2（不再換算）', await page.evaluate(() => loadHist('A')[0].v === 2));
+ok('新紀錄帶 v: 3（不再換算）', await page.evaluate(() => loadHist('A')[0].v === 3));
+ok('★組み立て：選項不是照正確語序排、正解位置有打散（三份考卷）', await page.evaluate(() => {
+  const ks = ['A', 'B', 'C'].flatMap(id => allItems(PAPERS[id]).filter(o => o.it.q.includes('class="star"')).map(o => o.it));
+  return ks.length === 12 && ks.every(it => it.order && it.order.join() !== '0,1,2,3' && it.a === it.order[2]) && new Set(ks.map(it => it.a)).size === 4;
+}));
 const rv = await page.evaluate(() => {
   const vis = () => [...document.querySelectorAll('#review .rsec')].map(d => !d.hidden);
   const out = {tabs: document.querySelectorAll('#review [data-tab]').length, vis0: vis().join()};
@@ -423,11 +427,11 @@ await hb.close();
   const pg = await browser.newPage();
   await pg.goto(URL);
   await pg.evaluate(() => {
-    const p = PAPERS.A, ans = {};
+    const p = PAPERS.A, ans = {}, old = (it, want) => it.order ? it.order.indexOf(want) : want;   // ★題舊版是照正確語序排
     // 文字語彙全對、文法読解前 10 題對、聴解錯 3 題、最後一題沒答 —— 用改版前 finishExam 存的同一個格式
     allItems(p).forEach((o, i) => {
       if (o.si === 0) ans[o.key] = o.it.a;
-      else if (o.si === 1) ans[o.key] = i < 31 ? o.it.a : (o.it.a + 1) % o.it.c.length;
+      else if (o.si === 1) ans[o.key] = old(o.it, i < 31 ? o.it.a : (o.it.a + 1) % o.it.c.length);
       else if (o.key !== '2-3-5') {
         const want = ['2-0-0', '2-1-2', '2-2-4'].includes(o.key) ? (o.it.a + 1) % o.it.c.length : o.it.a;
         ans[o.key] = o.it.legacy ? o.it.legacy.indexOf(want) : want;   // 舊版是照「聽到的第幾個」選
@@ -451,6 +455,13 @@ ok('舊紀錄：選卷頁每筆列出三科答對與兩個區分、合格標準'
             tab: document.querySelector('[data-tab="1"]').textContent};
   });
   ok('舊紀錄：詳解題號表標出聴解錯的 3 題（紅）與沒答的 1 題（紅框）', q.ng === '2-0-0,2-1-2,2-2-4' && q.na === '2-3-5' && q.tab.includes('10 / 22'), q);
+  // 2026-11-28〜12-01 存的紀錄（v: 2）：聴解已經是新順序，但★題還是照正確語序選的
+  ok('v: 2 紀錄：★題照當時的語序換算、聴解不換算，全對還是全對', await pg.evaluate(() => {
+    const p = PAPERS.A, ans = {};
+    allItems(p).forEach(o => { ans[o.key] = o.it.order ? o.it.order.indexOf(o.it.a) : o.it.a; });
+    const g = grade(p, recAns(p, {v: 2, ans}));
+    return g.a === g.aN && g.b === g.bN && grade(p, ans).a < g.aN;
+  }));
   await pg.close();
 }
 

@@ -380,6 +380,30 @@ await hb.clock.runFor(120000);
 ok('心跳：交卷後 state=review', (await hbEv()).join() === 'still_here:review:第 2 回:undefined:undefined');
 await hb.close();
 
+// ───────── ★組み立て題（2026-12-01）：選項不能剛好照正確語序；舊紀錄照當時的順序換算 ─────────
+{
+  const sp = await browser.newPage();
+  await sp.goto(pathToFileURL(HTML).href, { timeout: 90000 });
+  const st = await sp.evaluate(() => {
+    const ks = PAPERS.flat().filter(q => q.q.includes('class="star"'));
+    const inOrder = ks.map(shuffleChoices).filter((s, i) => s.c.join() === ks[i].c.join()).length;
+    // 找一回有轉過一格的★題，做一筆「沒有 v、全部答對（照當時順序）」的舊紀錄
+    const p = PAPERS.findIndex(P => P.some(q => shuffleChoices(q).rot));
+    let wrong = -1;
+    if (p >= 0) {
+      const qs0 = PAPERS[p].map(shuffleChoices);
+      const picked = qs0.map(q => q.rot ? (q.a + 1) % 4 : q.a);
+      saveHist(p, [{ at: Date.now(), picked, total: 0, know: 0, listen: 0, pass: false }]);
+      showReview(p, 0);
+      wrong = document.querySelectorAll('#quiz .ch.wrong').length;
+    }
+    return { n: ks.length, inOrder, p, wrong };
+  });
+  ok('★組み立て：洗完沒有一題剛好照正確語序（' + st.n + ' 題）', st.n > 0 && st.inOrder === 0, st);
+  if (st.p >= 0) ok('★舊紀錄：轉過一格的題目照當時的順序換算，全對還是全對', st.wrong === 0, st);
+  await sp.close();
+}
+
 let fail = 0;
 for (const [n, c] of checks) { console.log((c ? 'PASS' : 'FAIL') + '  ' + n); if (!c) fail++; }
 if (info.bad.length) console.log('壞題樣本:', info.bad.slice(0, 6));

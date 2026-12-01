@@ -24,7 +24,7 @@ def LN(*pairs):
 
 
 def Q2(pre, post, c, e):
-    """組み立て：pre ▢ ▢ ★ ▢ post，c 是正確語序，正解固定在第三格"""
+    """組み立て：pre ▢ ▢ ★ ▢ post，c 照正確語序寫（★是第三格）；build() 會打散選項順序"""
     return {'q': pre + ' ' + BK + ' ' + BK + ' ' + ST + ' ' + BK + ' ' + post,
             'c': c, 'a': 2, 'e': e}
 
@@ -189,11 +189,24 @@ def build(PAPER, OUT):
                         ln['t'] = n5ify(ln['t'])
     # 輪流把正解放到第 1→2→3→4 格，其餘選項維持原本的相對順序
     # （時間、價錢那種選項還是照順序排）。圖片題與組み立て題不能動。
-    k = 0
+    k = ks = 0
     for sec in PAPER['sections']:
         for part in sec['parts']:
             for it in part['items']:
-                if it['c'] == ['1', '2', '3', '4'] or 'class="star"' in it.get('q', ''):
+                if 'class="star"' in it.get('q', ''):
+                    # 組み立て題：原始檔照正確語序寫（★在第三格），這裡打散成考試看到的順序。
+                    # 正解輪流放 1→4→2→3 格，其餘三個轉一圈，保證不會剛好是正確語序（2026-12-01 修：以前直接照語序列出）。
+                    # order[i]＝正確語序第 i 個在選項裡的位置；2026-12-01 以前的紀錄是照語序作答，頁面用它換算。
+                    old = it['c']
+                    rest = [x for i, x in enumerate(old) if i != it['a']]
+                    rest = rest[1:] + rest[:1] if ks % 2 == 0 else rest[2:] + rest[:2]
+                    t = (0, 3, 1, 2)[ks % 4]
+                    ks += 1
+                    it['c'] = rest[:t] + [old[it['a']]] + rest[t:]
+                    it['a'] = t
+                    it['order'] = [it['c'].index(x) for x in old]
+                    continue
+                if it['c'] == ['1', '2', '3', '4']:
                     continue
                 ans = it['c'][it['a']]
                 rest = [x for x in it['c'] if x != ans]
