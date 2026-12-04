@@ -212,6 +212,8 @@ def build(PAPER, OUT):
                 rest = [x for x in it['c'] if x != ans]
                 t = k % len(it['c'])
                 k += 1
+                if it.get('keep'):      # 選項照原始檔的順序（已經有人考過、改了答案的題目，紀錄才對得上）
+                    continue
                 old = it['c']
                 it['c'] = rest[:t] + [ans] + rest[t:]
                 it['a'] = t
