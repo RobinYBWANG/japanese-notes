@@ -6,4 +6,9 @@ compatibility_date = "2025-09-01"
 GA_PROPERTY = "559817851"
 ALLOWED_ORIGINS = "https://robinybwang.github.io"
 
+# 模擬考直接送來的即時考試紀錄（/log 寫、統計查詢讀），2026-12-04 建
+[[kv_namespaces]]
+binding = "EXAMS"
+id = "0a6591343c4c40c1a4d68b36c161bf5a"
+
 # 金鑰與密碼不寫在這裡，用 npx wrangler secret put GA_KEY / STATS_PASSWORD 放進 Cloudflare

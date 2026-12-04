@@ -465,6 +465,24 @@ ok('舊紀錄：選卷頁每筆列出三科答對與兩個區分、合格標準'
   await pg.close();
 }
 
+// 即時紀錄（Worker /log）：線上網址才送；同一場考試的每一筆用同一個代號，交卷那筆帶兩個區分分數
+const lp = await browser.newPage();
+await lp.addInitScript(() => { window.__beacons = []; navigator.sendBeacon = (u, b) => { window.__beacons.push([u, JSON.parse(b)]); return true; }; });
+await lp.goto(URL); await lp.waitForTimeout(300);
+await lp.evaluate(() => { startExam('C'); clearInterval(timer); });
+ok('即時紀錄：本機打開（不是 github.io）不送', (await lp.evaluate(() => window.__beacons.length)) === 0);
+await lp.evaluate(() => { localStorage.clear(); window.__LIVE_TEST = 1; window.__beacons = []; paper = null; state = null; renderHome();
+  startExam('C'); const it = PAPERS.C.sections[0].parts[0].items[0];
+  document.querySelector('[data-pick="0-0-0:' + it.a + '"]').click(); finishSection(false); clearInterval(timer);
+  finishExam({paper: 'C 卷', section: '聴解'}); });
+const bc = await lp.evaluate(() => window.__beacons);
+ok('即時紀錄：開始、交第一科、交卷送到 Worker 的 /log', bc.map(b => b[1].ev).join() === 'exam_start,exam_section,exam_finish'
+   && bc.every(b => b[0] === 'https://japanese-notes-stats.ga-stats.workers.dev/log'), bc.map(b => b[1].ev));
+ok('即時紀錄：同一場用同一個代號、帶 full 與 C 卷', /^[a-z0-9]{8}$/.test(bc[0][1].run) && bc.every(b => b[1].run === bc[0][1].run && b[1].exam_type === 'full' && b[1].paper === 'C 卷'), bc.map(b => b[1]));
+ok('即時紀錄：第一科答 1 題對 1 題、交卷帶兩個區分分數', bc[1][1].answered === 1 && bc[1][1].correct === 1
+   && typeof bc[2][1].score_lang === 'number' && typeof bc[2][1].score_listen === 'number', bc.map(b => b[1]));
+await lp.close();
+
 await browser.close();
 console.log(fail ? ('\n' + fail + ' 項 FAIL') : '\n全部 PASS');
 process.exit(fail ? 1 : 0);

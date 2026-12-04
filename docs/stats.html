@@ -167,12 +167,15 @@ function logout(){
 
 /* ───────── 畫面 ───────── */
 /* Worker 每一組資料可能是陣列，也可能是 {error}（那個查詢被 GA 拒絕）；失敗的當空的畫，另外列出原因 */
-var PART_NAME = { now: '目前人數', nowPages: '目前在看的頁面', nowEvents: '目前的動作', days: '每天人數', exams: '考試', pages: '看了哪些頁面' };
+var PART_NAME = { now: '目前人數', nowPages: '目前在看的頁面', nowEvents: '目前的動作', days: '每天人數', exams: '考試（GA）', pages: '看了哪些頁面', live: '考試（即時紀錄）' };
+/* 這天起考試改看 Worker 自己存的即時紀錄（交卷當下就有，同一場靠代號串起來）；GA 的同一段時間不再重複列 */
+var LIVE_SINCE = '20261204';
 function render(d){
   var errs = [];
   var part = function(k){ var v = d[k]; if (Array.isArray(v)) return v; if (v && v.error) errs.push(PART_NAME[k] + '：' + v.error); return []; };
   var now = part('now'), nowPages = part('nowPages'), nowEvents = part('nowEvents'), days = part('days');
-  var attempts = buildAttempts(part('exams'));
+  var attempts = buildAttempts(part('exams')).filter(function(a){ return a.at.slice(0, 8) < LIVE_SINCE; })
+    .concat(buildLive(part('live'))).sort(function(a, b){ return a.at < b.at ? 1 : -1; });
   var notes = buildPages(part('pages'));
   var finished = attempts.filter(function(a){ return a.finish; }).length;
   var h = '';
@@ -265,6 +268,34 @@ function buildAttempts(rows){
             .sort(function(a, b){ return a.at < b.at ? 1 : -1; });
 }
 
+/* 即時紀錄：同一個代號（run）就是同一場；作廢是下次打開頁面才送、沒有代號，配給同考卷同裝置最近一場還沒交卷的；
+   看詳解只有在同一場、同一份考卷時才算進那場，否則單獨列一行 */
+function buildLive(rows){
+  var runs = {}, out = [];
+  rows.slice().sort(function(a, b){ return a.ts - b.ts; }).forEach(function(r){
+    var a = r.run && runs[r.run];
+    if (r.ev === 'exam_abandon'){
+      var open = out.filter(function(x){ return !x.lone && x.type === r.exam_type && x.paper === r.paper && x.device === r.device && !x.finish && !x.abandoned; }).pop();
+      if (open) open.abandoned = r.at; else out.push({ at: r.at, type: r.exam_type, paper: r.paper, device: r.device, lone: r.ev });
+      return;
+    }
+    if (r.ev === 'exam_review'){
+      if (a && a.paper === r.paper) a.reviewed = true;
+      else out.push({ at: r.at, type: r.exam_type, paper: r.paper, device: r.device, lone: r.ev });
+      return;
+    }
+    if (!a){
+      a = { at: r.at, type: r.exam_type, paper: r.paper, device: r.device, sections: [], breaks: [], live: true };
+      if (r.run) runs[r.run] = a;
+      out.push(a);
+    }
+    if (r.ev === 'exam_section') a.sections.push(r);
+    else if (r.ev === 'exam_break') a.breaks.push(r);
+    else if (r.ev === 'exam_finish'){ a.finish = r; a.sections.push(r); }
+  });
+  return out;
+}
+
 function renderAttempts(list){
   if (!list.length) return '<p>沒有人考試。</p>';
   var h = '', lastDay = '';
@@ -275,7 +306,7 @@ function renderAttempts(list){
     if (a.lone){ h += '<div class="att note">' + head + '：' + (EVENT_NAME[a.lone] || esc(a.lone)) + '</div>'; return; }
     var lines = [];
     /* 2026-11-01 改版前的事件沒有各科題數與秒數（全是 0），只能列出休息 */
-    var oldVersion = a.sections.length && a.sections.every(function(s){ return !s.seconds && !s.answered; });
+    var oldVersion = !a.live && a.sections.length && a.sections.every(function(s){ return !s.seconds && !s.answered; });
     var brk = function(b){ return '休息 ' + dur(b.seconds) + (b.skipped === 'yes' ? '（按了跳過）' : ''); };
     if (oldVersion){
       lines.push('<span class="sub">舊版紀錄，沒有各科題數與時間</span>');

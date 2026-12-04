@@ -559,8 +559,16 @@ function loadHist(p){ try { return JSON.parse(localStorage.getItem(HIST_KEY(p)) 
 function saveHist(p, list){ try { localStorage.setItem(HIST_KEY(p), JSON.stringify(list.slice(0, MAXHIST))); } catch(e){} }
 
 /* Google Analytics 自訂事件（GA 只在 github.io 上載入；本機打開時 gtag 不存在，什麼都不送） */
+/* 即時考試紀錄：考試動作也直接送到統計 Worker 存進 KV，統計頁不用等 GA 處理就看得到。只在 github.io 上送。2026-12-04 */
+var LIVE_URL = "https://japanese-notes-stats.ga-stats.workers.dev/log";
+var LIVE_EVENTS = { exam_start:1, exam_section:1, exam_break:1, exam_finish:1, exam_abandon:1, exam_review:1 };
+var liveRun = "";   // 一場考試一個代號，同一場的各筆紀錄靠它串起來
 function track(name, params){
-  try { if (typeof gtag === "function") gtag("event", name, Object.assign({ exam_type: "n4easy" }, params || {})); } catch(e){}
+  var p = Object.assign({ exam_type: "n4easy" }, params || {});
+  try { if (typeof gtag === "function") gtag("event", name, p); } catch(e){}
+  if (!LIVE_EVENTS[name] || !(/\.github\.io$/.test(location.hostname) || window.__LIVE_TEST)) return;
+  if (name === "exam_start") liveRun = (Math.random().toString(36) + "00000000").slice(2, 10);
+  try { navigator.sendBeacon(LIVE_URL, JSON.stringify(Object.assign({ ev: name, run: liveRun }, p))); } catch(e){}
 }
 
 var qs = [];        // 本次題目（可能被打亂）

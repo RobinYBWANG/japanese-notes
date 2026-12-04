@@ -15,6 +15,13 @@ const env = {
                            private_key: privateKey.export({ type: 'pkcs8', format: 'pem' }) }),
 };
 
+// 假的 KV：put 存 metadata，list 依 prefix 照字典順序回傳
+const kv = new Map();
+env.EXAMS = {
+  async put(k, v, o) { kv.set(k, { metadata: o.metadata, ttl: o.expirationTtl }); },
+  async list({ prefix }) { return { keys: [...kv].filter(([k]) => k.startsWith(prefix)).sort().map(([name, x]) => ({ name, metadata: x.metadata })), list_complete: true }; },
+};
+
 const calls = [];
 globalThis.fetch = async (url, init) => {
   calls.push({ url, body: init.body });
@@ -81,6 +88,44 @@ ok('回傳帶日期範圍與六組資料', data.start === '2026-11-01' && ['now'
 const before = calls.filter(c => c.jwt).length;
 await ask({ password: env.STATS_PASSWORD });
 ok('第二次查詢沿用 token、不重新簽', calls.filter(c => c.jwt).length === before);
+
+// ───────── /log：模擬考直接送來的即時紀錄 ─────────
+const IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) Mobile/15E148';
+const MAC = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0) AppleWebKit/605.1.15';
+const log = (obj, ua = IPHONE, ip = '1.2.3.4') => worker.fetch(new Request('https://w.test/log', { method: 'POST',
+  headers: { 'Content-Type': 'text/plain;charset=UTF-8', 'User-Agent': ua, 'CF-Connecting-IP': ip },
+  body: typeof obj === 'string' ? obj : JSON.stringify(obj) }), env);
+const gaBefore = calls.length;
+r = await log({ ev: 'exam_finish', exam_type: 'full', run: 'abc12345', paper: 'B 卷', section: '聴解', score: 94, passed: 'yes',
+                answered: 24, correct: 20, seconds: 1500, password: 'x', extra: '<script>' });
+const rec = [...kv.values()][0];
+ok('/log 收下交卷紀錄（不用密碼）', r.status === 200 && kv.size === 1, await r.clone().text());
+ok('/log 存考卷、分數、題數、台北時間 YYYYMMDDHHMM、手機', rec && rec.metadata.paper === 'B 卷' && rec.metadata.score === 94 && rec.metadata.correct === 20
+   && /^\d{12}$/.test(rec.metadata.at) && rec.metadata.device === 'mobile' && rec.metadata.run === 'abc12345', rec);
+ok('/log 不存不認得的欄位（password、extra）', rec && !('password' in rec.metadata) && !('extra' in rec.metadata), rec);
+ok('/log 紀錄會過期（400 天）', rec && rec.ttl === 400 * 86400);
+ok('/log 完全不碰 GA', calls.length === gaBefore);
+ok('/log 不認得的事件回 400', (await log({ ev: 'drop_table', exam_type: 'full' })).status === 400);
+ok('/log 不認得的考試類型回 400', (await log({ ev: 'exam_start', exam_type: 'hack' })).status === 400);
+ok('/log 代號格式不對回 400', (await log({ ev: 'exam_start', exam_type: 'full', run: '../../x' })).status === 400);
+ok('/log 太大回 413', (await log('x'.repeat(3000))).status === 413);
+ok('/log 不是 JSON 回 400', (await log('not json')).status === 400);
+await log({ ev: 'exam_start', exam_type: 'easy', run: 'zz99zz99', paper: '第 3 回', score: 1e12 }, MAC);
+const big = [...kv.values()].find(x => x.metadata.run === 'zz99zz99');
+ok('/log 數字夾在範圍內、電腦判斷成 desktop', big && big.metadata.score === 100000 && big.metadata.device === 'desktop', big);
+ok('只有合格的紀錄寫進 KV（2 筆）', kv.size === 2, kv.size);
+let lim = 0;
+for (let i = 0; i < 31; i++) lim = (await log({ ev: 'exam_review', exam_type: 'n4easy', paper: '第 1 回' }, MAC, '9.9.9.9')).status;
+ok('同一個 IP 一分鐘第 31 筆回 429', lim === 429);
+const stored = kv.size;
+r = await ask({ password: env.STATS_PASSWORD, start: 'today', end: 'today' });
+const withLive = await r.json();
+ok('統計查詢回傳今天的即時紀錄', Array.isArray(withLive.live) && withLive.live.length === stored && withLive.live.some(x => x.score === 94), withLive.live && withLive.live.length);
+r = await ask({ password: env.STATS_PASSWORD, start: 'yesterday', end: 'yesterday' });
+ok('查昨天就不含今天的即時紀錄', (await r.json()).live.length === 0);
+const noPw = await (await worker.fetch(new Request('https://w.test/', { method: 'POST', headers: { Origin: 'https://robinybwang.github.io' },
+  body: JSON.stringify({ start: 'today', end: 'today' }) }), env)).json();
+ok('沒密碼讀不到即時紀錄', noPw.error === 'wrong_password' && !noPw.live);
 
 // 某個查詢被 GA 拒絕：那一組回 {error}，其他照常（token 已經快取，不會再去要）
 globalThis.fetch = async (url, init) => /runRealtimeReport/.test(url) && /unifiedScreenName/.test(init.body)

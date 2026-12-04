@@ -102,6 +102,7 @@ n5-vocab 改內容後跑 `n5vocab_audio.py` + `test_n5vocab.mjs`;n5-grammar 跑 
 點事件名稱→參數名稱→看參數值(例:exam_break→exam_type→full)。看某人現在在做什麼,看 `still_here`、`page_leave` 的 state 與 page_title。**城市別當真**:GA 用 IP 推測,台北的手機會顯示台中,只講到國家。即時報表每個參數分開統計,多人同時考時配不起來;超過 30 分鐘的看報表(延遲約一天)。
 
 **網站統計頁**(2026-11-15):`docs/stats.html` 輸入密碼 → Cloudflare Worker `worker/ga-stats/`(服務帳號金鑰、密碼在 Cloudflare Secrets)→ GA Data API,頁面把資料翻成中文(現在誰在線、考試逐場重組、各頁停留分鐘)。這頁不載 GA。設定步驟與改法見 `worker/ga-stats/README.md`;測試 `node worker/ga-stats/test.mjs`、`docs/語音包工具/test_stats.mjs`。
+**即時考試紀錄**(2026-12-04):GA 報表當天的資料要隔幾小時,所以三個模擬考的 `track()` 也把考試事件用 `sendBeacon` 送到 Worker 的 `/log`(只在 github.io;測試用 `window.__LIVE_TEST`),存進 Cloudflare KV `EXAMS`;同一場用 `liveRun` 代號串起來。統計頁 `LIVE_SINCE`(20261204)起的考試改看 KV,之前的照舊看 GA。
 
 ## N5 模擬考（正式版）—— 2026-10-11 開始
 

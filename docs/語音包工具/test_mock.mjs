@@ -404,6 +404,28 @@ await hb.close();
   await sp.close();
 }
 
+// 即時紀錄（Worker /log）：線上網址才送；同一場考試的每一筆用同一個代號，交卷那筆帶分數
+const lp = await browser.newPage();
+lp.on('dialog', d => d.accept());   // 「還有 N 題沒作答」的 confirm 一律接受
+await lp.addInitScript(() => { window.__beacons = []; navigator.sendBeacon = (u, b) => { window.__beacons.push([u, JSON.parse(b)]); return true; }; });
+await lp.goto(pathToFileURL(HTML).href, { timeout: 90000 }); await lp.waitForTimeout(300);
+await lp.click('[data-start="0"]'); await lp.waitForTimeout(300);
+ok('即時紀錄：本機打開（不是 github.io）不送', (await lp.evaluate(() => window.__beacons.length)) === 0);
+await lp.evaluate(() => { window.__LIVE_TEST = 1; window.__beacons = []; });
+await lp.goto(pathToFileURL(HTML).href, { timeout: 90000 }); await lp.waitForTimeout(300);
+await lp.evaluate(() => { window.__LIVE_TEST = 1; window.__beacons = []; });
+await lp.click('[data-start="2"]'); await lp.waitForTimeout(300);
+await lp.evaluate(() => { [...document.querySelectorAll('.pane[data-sec="1"] .card')].slice(0, 2).forEach(c => c.querySelector('.ch').click()); });
+for (let i = 0; i < 3; i++) { await lp.click('#submit'); await lp.waitForTimeout(200); }
+const bc = await lp.evaluate(() => window.__beacons);
+const evs = bc.filter(b => b[1].ev !== 'exam_abandon');
+ok('即時紀錄：開始、兩科、交卷依序送到 Worker 的 /log', evs.map(b => b[1].ev).join() === 'exam_start,exam_section,exam_section,exam_finish'
+   && bc.every(b => b[0] === 'https://japanese-notes-stats.ga-stats.workers.dev/log'), bc.map(b => b[1].ev));
+ok('即時紀錄：同一場用同一個代號（8 碼英數）', evs.length === 4 && /^[a-z0-9]{8}$/.test(evs[0][1].run) && evs.every(b => b[1].run === evs[0][1].run), evs.map(b => b[1].run));
+ok('即時紀錄：帶考試類型、考卷、第一科答 2 題、交卷分數', evs.length === 4 && evs[0][1].exam_type === 'easy' && evs[0][1].paper === '第 3 回'
+   && evs[1][1].answered === 2 && typeof evs[3][1].score === 'number' && evs[3][1].answered_total === 2, evs.map(b => b[1]));
+await lp.close();
+
 let fail = 0;
 for (const [n, c] of checks) { console.log((c ? 'PASS' : 'FAIL') + '  ' + n); if (!c) fail++; }
 if (info.bad.length) console.log('壞題樣本:', info.bad.slice(0, 6));

@@ -3,7 +3,10 @@
 `docs/stats.html` 背後的服務：輸入密碼後，這個 Cloudflare Worker 用 Google 服務帳號去問 GA，
 把資料傳回頁面，頁面再翻成中文。金鑰和密碼只存在 Cloudflare，不在 GitHub 上。
 
-- 程式：`src/index.js`（只跑固定的 5 個查詢：即時 2 個、報表 3 個）
+- 程式：`src/index.js`（只跑固定的 6 個 GA 查詢：即時 3 個、報表 3 個）
+- 即時考試紀錄：三個模擬考在開始、交每一科、休息結束、交卷、作廢、看詳解時，用 `sendBeacon` 送到 `/log`，
+  Worker 檢查欄位後存進 KV（`EXAMS`，留 400 天，同一個 IP 一分鐘最多 30 筆）；統計頁 12/4 起的考試改看這裡，
+  不用等 GA 處理。`/log` 不用密碼，只收固定欄位，讀紀錄仍要密碼
 - 設定：`wrangler.toml`（GA 資源編號 `559817851`、只放行 `robinybwang.github.io`）
 - 測試：`node test.mjs`（用假的 Google 回應，不連網）；頁面測試在 `docs/語音包工具/test_stats.mjs`
 - 費用：Cloudflare Workers 免費版（每天 10 萬次）、GA Data API 免費，電腦不用開著
@@ -63,5 +66,7 @@ GA →「管理」→「資源存取權管理」→ 右上「＋」→「新增�
 ## 之後要改
 
 - 換密碼：再跑一次 `npx wrangler secret put STATS_PASSWORD`。
+- 看或刪即時紀錄：`npx wrangler kv key list --binding EXAMS --remote`、`npx wrangler kv key delete "<key>" --binding EXAMS --remote`。
+- KV 免費額度：每天寫入 1000 筆（一場考試約 6 筆）、讀取 10 萬次、列出 1000 次。
 - 改查詢內容：改 `src/index.js` → `node test.mjs` → `npx wrangler deploy`；頁面的翻譯在 `docs/stats.html`。
 - 懷疑金鑰外洩：到 Google Cloud 的服務帳號刪掉那把金鑰、重建一把，再 `secret put GA_KEY`。服務帳號只有 GA 檢視權限，外洩也只會被看到統計數字。

@@ -15,6 +15,7 @@ const ok = (name, cond, info) => { checks.push([name, !!cond]); if (!cond && inf
 const ex = (t, ev, o = {}) => Object.assign({ dateHourMinute: t, eventName: ev, deviceCategory: 'mobile', exam_type: 'full', paper: 'A 卷',
   section: '(not set)', passed: '(not set)', answered_band: '(not set)', skipped: '(not set)', eventCount: 1, score: 0, score_lang: 0,
   score_listen: 0, answered: 0, correct: 0, seconds: 0, answered_total: 0, total_seconds: 0 }, o);
+const lv = (ts, ev, run, paper, device, at, o = {}) => Object.assign({ ts, ev, run, paper, device, at, exam_type: 'full' }, o);
 const DATA = {
   start: '7daysAgo', end: 'today',
   now: [{ activeUsers: 1 }],
@@ -54,6 +55,23 @@ const DATA = {
     ex('202611101928', 'exam_section', { exam_type: 'easy', paper: '第 2 回', section: '文法・読解', answered: 13, correct: 9, seconds: 1080 }),
     ex('202611101941', 'exam_finish', { exam_type: 'easy', paper: '第 2 回', section: '聴解', answered: 13, correct: 11, seconds: 780,
       score: 142, passed: 'yes', score_lang: 90, score_listen: 52, answered_total: 38, total_seconds: 2450, answered_band: 'all' }),
+    // 12/4 起改看即時紀錄：GA 這天的同一段不該再列一次
+    ex('202612041700', 'exam_start', { deviceCategory: 'desktop', paper: 'C 卷' }),
+  ],
+  // Worker 自己存的即時紀錄（KV）：同一場靠 run 串起來
+  live: [
+    lv(1, 'exam_start', 'r1b00001', 'B 卷', 'desktop', '202612041805'),
+    lv(2, 'exam_section', 'r1b00001', 'B 卷', 'desktop', '202612041822', { section: '言語知識（文字・語彙）', answered: 21, correct: 18, seconds: 1020 }),
+    lv(3, 'exam_break', 'r1b00001', 'B 卷', 'desktop', '202612041823', { seconds: 65, skipped: 'yes' }),
+    lv(4, 'exam_section', 'r1b00001', 'B 卷', 'desktop', '202612041858', { section: '言語知識（文法）・読解', answered: 22, correct: 17, seconds: 2100 }),
+    lv(5, 'exam_break', 'r1b00001', 'B 卷', 'desktop', '202612041859', { seconds: 70, skipped: 'no' }),
+    lv(6, 'exam_finish', 'r1b00001', 'B 卷', 'desktop', '202612041921', { section: '聴解', answered: 24, correct: 19, seconds: 1300,
+      score: 94, passed: 'yes', score_lang: 52, score_listen: 42, answered_total: 67, total_seconds: 4420, answered_band: 'all' }),
+    lv(7, 'exam_review', 'r1b00001', 'B 卷', 'desktop', '202612041922'),
+    lv(8, 'exam_start', 'r2a00002', 'A 卷', 'mobile', '202612041810'),
+    lv(9, 'exam_finish', 'r2a00002', 'A 卷', 'mobile', '202612041925', { section: '聴解', answered: 24, correct: 18, seconds: 1280,
+      score: 92, passed: 'yes', score_lang: 50, score_listen: 42, answered_total: 67, total_seconds: 4300, answered_band: 'all' }),
+    lv(10, 'exam_review', '', 'C 卷', 'mobile', '202612041930'),
   ],
   pages: [
     { dateHour: '2026111020', eventName: 'page_view', pageTitle: '大家的日本語｜第9課｜文法', deviceCategory: 'mobile', eventCount: 2 },
@@ -97,7 +115,14 @@ await page.click('#go'); await page.waitForTimeout(400);
 ok('密碼對：入口藏起來、出現查詢畫面', await page.locator('#login').isHidden() && await page.locator('#main').isVisible());
 const out = await page.textContent('#out');
 ok('預設查過去 7 天（6daysAgo～today）', bodies.at(-1).start === '6daysAgo' && bodies.at(-1).end === 'today', bodies.at(-1));
-ok('摘要：人次、考試次數、交卷次數', /共 4 人次來過；考試 4 次（交卷 2 次）/.test(out), out.slice(0, 200));
+ok('摘要：人次、考試次數、交卷次數（含即時紀錄）', /共 4 人次來過；考試 6 次（交卷 4 次）/.test(out), out.slice(0, 200));
+ok('即時紀錄：12/4 B 卷電腦一場串起來（各科、休息、分數、看詳解）',
+   /18:05　電腦・N5 正式版 B 卷/.test(out) && /言語知識（文字・語彙）：答 21 題、對 18 題，17 分鐘/.test(out) && /休息 1 分鐘（按了跳過）/.test(out)
+   && /94 分 合格/.test(out) && /言語知識・読解 52／聴解 42/.test(out) && /之後看了詳解/.test(out), out);
+ok('即時紀錄：12/4 A 卷手機 92 分', /18:10　手機・N5 正式版 A 卷/.test(out) && /92 分 合格/.test(out));
+ok('即時紀錄：別場的看詳解單獨列一行', /19:30　手機・N5 正式版 C 卷：看詳解/.test(out));
+ok('12/4 起不再列 GA 的同一段（不會重複）', !/17:00　電腦・N5 正式版 C 卷/.test(out));
+ok('即時紀錄不會被當成舊版', (out.match(/舊版紀錄/g) || []).length === 1);
 ok('現在：還開著的筆記頁標「還開著」，已離開的標幾分鐘前離開', /手機・大家的日本語｜第9課｜文法：還開著/.test(out) && /電腦・N5 模擬考：4 分鐘前離開/.test(out), out);
 ok('現在：同一台裝置較早看的頁面只標「幾分鐘前看過」', /手機・大家的日本語｜第8課｜單字：12 分鐘前看過/.test(out), out);
 ok('現在：列出考試動作與裝置', /電腦 6 分鐘前：交了一科/.test(out), out);
@@ -111,7 +136,7 @@ ok('11/10 新版：三科答對題數與時間、兩區分分數、總時間',
    /文字・語彙：答 12 題、對 10 題，10 分鐘/.test(out) && /聴解：答 13 題、對 11 題，13 分鐘/.test(out)
    && /142 分 合格/.test(out) && /言語知識・読解 90／聴解 52/.test(out) && /作答共 41 分鐘/.test(out));
 const at = s => out.indexOf(s);
-ok('考試依時間新到舊', at('11/10（') < at('11/3（') && at('11/3（') < at('11/1（'), [at('11/10（'), at('11/3（'), at('11/1（')]);
+ok('考試依時間新到舊', at('12/4（') < at('11/10（') && at('11/10（') < at('11/3（') && at('11/3（') < at('11/1（'), [at('11/10（'), at('11/3（'), at('11/1（')]);
 ok('頁面：開了幾次、心跳換算分鐘、裝置與時段', /大家的日本語｜第9課｜文法：開 2 次，約 6 分鐘（手機；20 點）/.test(out), out);
 ok('GA 傳回的頁面標題當純文字顯示（不會執行）', (await page.evaluate(() => window.__xss)) === undefined && /<img src=x/.test(out));
 ok('每天人數表', await page.locator('#out table tr').count() === 3);
