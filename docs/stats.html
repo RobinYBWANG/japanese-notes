@@ -168,14 +168,21 @@ function logout(){
 /* ───────── 畫面 ───────── */
 /* Worker 每一組資料可能是陣列，也可能是 {error}（那個查詢被 GA 拒絕）；失敗的當空的畫，另外列出原因 */
 var PART_NAME = { now: '目前人數', nowPages: '目前在看的頁面', nowEvents: '目前的動作', days: '每天人數', exams: '考試（GA）', pages: '看了哪些頁面', live: '考試（即時紀錄）' };
-/* 這天起考試改看 Worker 自己存的即時紀錄（交卷當下就有，同一場靠代號串起來）；GA 的同一段時間不再重複列 */
-var LIVE_SINCE = '20261204';
+/* 考試有兩個來源：GA（隔幾小時才有）與 Worker 自己存的即時紀錄（2026-12-04 15:48 起，交卷當下就有）。
+   GA 的某一場只有在即時紀錄裡找得到同一場（同考卷、同裝置、開始時間差 3 分鐘內）才略過，其他照列。
+   原本用日期一刀切，結果即時紀錄上線前那幾場整天都被藏起來（12/5 修） */
+function minutesOf(s){ return Date.UTC(+s.slice(0, 4), +s.slice(4, 6) - 1, +s.slice(6, 8), +s.slice(8, 10), +s.slice(10, 12)) / 60000; }
+function sameAttempt(a, b){
+  return a.type === b.type && a.paper === b.paper && a.device === b.device && (a.lone || '') === (b.lone || '')
+      && Math.abs(minutesOf(a.at) - minutesOf(b.at)) <= 3;
+}
 function render(d){
   var errs = [];
   var part = function(k){ var v = d[k]; if (Array.isArray(v)) return v; if (v && v.error) errs.push(PART_NAME[k] + '：' + v.error); return []; };
   var now = part('now'), nowPages = part('nowPages'), nowEvents = part('nowEvents'), days = part('days');
-  var attempts = buildAttempts(part('exams')).filter(function(a){ return a.at.slice(0, 8) < LIVE_SINCE; })
-    .concat(buildLive(part('live'))).sort(function(a, b){ return a.at < b.at ? 1 : -1; });
+  var live = buildLive(part('live'));
+  var attempts = buildAttempts(part('exams')).filter(function(g){ return !live.some(function(a){ return sameAttempt(a, g); }); })
+    .concat(live).sort(function(a, b){ return a.at < b.at ? 1 : -1; });
   var notes = buildPages(part('pages'));
   var finished = attempts.filter(function(a){ return a.finish; }).length;
   var h = '';

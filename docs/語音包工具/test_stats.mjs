@@ -55,8 +55,12 @@ const DATA = {
     ex('202611101928', 'exam_section', { exam_type: 'easy', paper: '第 2 回', section: '文法・読解', answered: 13, correct: 9, seconds: 1080 }),
     ex('202611101941', 'exam_finish', { exam_type: 'easy', paper: '第 2 回', section: '聴解', answered: 13, correct: 11, seconds: 780,
       score: 142, passed: 'yes', score_lang: 90, score_listen: 52, answered_total: 38, total_seconds: 2450, answered_band: 'all' }),
-    // 12/4 起改看即時紀錄：GA 這天的同一段不該再列一次
-    ex('202612041700', 'exam_start', { deviceCategory: 'desktop', paper: 'C 卷' }),
+    // GA 也有即時紀錄裡那場 B 卷（開始時間差 1 分鐘）：不該再列一次
+    ex('202612041806', 'exam_start', { deviceCategory: 'desktop', paper: 'B 卷' }),
+    ex('202612041921', 'exam_finish', { deviceCategory: 'desktop', paper: 'B 卷', score: 94, passed: 'yes' }),
+    // 即時紀錄上線前、只在 GA 的同一天另一場：要照樣列出（12/5 修的 bug：原本整天被藏起來）
+    ex('202612041400', 'exam_start', { deviceCategory: 'mobile', paper: 'C 卷' }),
+    ex('202612041505', 'exam_finish', { deviceCategory: 'mobile', paper: 'C 卷', section: '聴解', answered: 24, correct: 17, seconds: 1250, score: 88, passed: 'yes' }),
   ],
   // Worker 自己存的即時紀錄（KV）：同一場靠 run 串起來
   live: [
@@ -115,13 +119,14 @@ await page.click('#go'); await page.waitForTimeout(400);
 ok('密碼對：入口藏起來、出現查詢畫面', await page.locator('#login').isHidden() && await page.locator('#main').isVisible());
 const out = await page.textContent('#out');
 ok('預設查過去 7 天（6daysAgo～today）', bodies.at(-1).start === '6daysAgo' && bodies.at(-1).end === 'today', bodies.at(-1));
-ok('摘要：人次、考試次數、交卷次數（含即時紀錄）', /共 4 人次來過；考試 6 次（交卷 4 次）/.test(out), out.slice(0, 200));
+ok('摘要：人次、考試次數、交卷次數（GA＋即時紀錄、同一場不重算）', /共 4 人次來過；考試 7 次（交卷 5 次）/.test(out), out.slice(0, 200));
 ok('即時紀錄：12/4 B 卷電腦一場串起來（各科、休息、分數、看詳解）',
    /18:05　電腦・N5 正式版 B 卷/.test(out) && /言語知識（文字・語彙）：答 21 題、對 18 題，17 分鐘/.test(out) && /休息 1 分鐘（按了跳過）/.test(out)
    && /94 分 合格/.test(out) && /言語知識・読解 52／聴解 42/.test(out) && /之後看了詳解/.test(out), out);
 ok('即時紀錄：12/4 A 卷手機 92 分', /18:10　手機・N5 正式版 A 卷/.test(out) && /92 分 合格/.test(out));
 ok('即時紀錄：別場的看詳解單獨列一行', /19:30　手機・N5 正式版 C 卷：看詳解/.test(out));
-ok('12/4 起不再列 GA 的同一段（不會重複）', !/17:00　電腦・N5 正式版 C 卷/.test(out));
+ok('GA 與即時紀錄是同一場時只列一次', (out.match(/18:0\d　電腦・N5 正式版 B 卷/g) || []).length === 1 && !/18:06　電腦/.test(out), out);
+ok('即時紀錄上線前、只在 GA 的同一天考試照樣列出', /14:00　手機・N5 正式版 C 卷/.test(out) && /88 分 合格/.test(out), out);
 ok('即時紀錄不會被當成舊版', (out.match(/舊版紀錄/g) || []).length === 1);
 ok('現在：還開著的筆記頁標「還開著」，已離開的標幾分鐘前離開', /手機・大家的日本語｜第9課｜文法：還開著/.test(out) && /電腦・N5 模擬考：4 分鐘前離開/.test(out), out);
 ok('現在：同一台裝置較早看的頁面只標「幾分鐘前看過」', /手機・大家的日本語｜第8課｜單字：12 分鐘前看過/.test(out), out);
