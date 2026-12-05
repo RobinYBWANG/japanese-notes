@@ -220,3 +220,4 @@ python3 語音包工具/merge_clips.py docs/minna-notes.html new-clips.json
 
 VOICEVOX 免費可商用，需標註出處。頁尾已有：
 「音声：VOICEVOX（四国めたん／青山龍星／玄野武宏）」——換角色時記得同步改。
+三個模擬考的女生 2026-12-05 起改用**春日部つむぎ（8）**（めたん唸句首「ええ」像氣音），簡易版頁尾已改；`mock_audio.py`／`mockfull_audio.py` 的 `SPEAKER` 改了之後加 `--prune` 重跑就會整批重產、刪掉舊檔。

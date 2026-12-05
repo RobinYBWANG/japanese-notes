@@ -15,7 +15,7 @@ DOCS = os.path.normpath(os.path.join(HERE, '..'))
 HTML = os.path.join(DOCS, 'n5-mock-full.html')
 AUD = os.path.join(DOCS, 'audio', 'mockfull')
 BASE = 'http://127.0.0.1:50021'
-SPEAKER = {'F': 2, 'M': 11, 'N': 13}   # 四国めたん／玄野武宏／青山龍星
+SPEAKER = {'F': 8, 'M': 11, 'N': 13}   # 春日部つむぎ／玄野武宏／青山龍星（F 2026-12-05 由四国めたん(2) 改：めたん唸句首「ええ」像氣音）
 SPEED = 0.85                           # 語速：貼近 JLPT 的播報速度（預設 1.0 太快）
 
 os.environ['PYTHONIOENCODING'] = 'utf-8'
@@ -57,7 +57,12 @@ need_set = set(need)
 msay = re.search(r'(<script id="mf-say" type="application/json">)(.*?)(</script>)', h, re.S)
 assert msay, '找不到 <script id="mf-say">'
 SAY = json.loads(msay.group(2) or '{}')
-missing = [(r, t) for r, t in need if (r + '|' + t) not in SAY]
+def CID(r, t):
+    return hashlib.md5(('%d|%s' % (SPEAKER[r], t)).encode('utf-8')).hexdigest()[:12]
+
+
+# 換了 SPEAKER（例：女生聲音）時 id 會變：存的 id 和現在算出來的不一樣也算缺，才會重產（2026-12-05）
+missing = [(r, t) for r, t in need if SAY.get(r + '|' + t) != CID(r, t)]
 orphan = [k for k in SAY if tuple(k.split('|', 1)) not in need_set]
 PRUNE = '--prune' in sys.argv
 print('文本 %d 個；缺 %d 個；多餘 %d 個%s'
@@ -132,6 +137,12 @@ for i, (r, t) in enumerate(missing, 1):
     SAY[r + '|' + t] = cid
     if i % 20 == 0 or i == len(missing):
         print('  ...%d/%d' % (i, len(missing)))
+
+if PRUNE:   # 換聲音後舊的 clip 沒人指到了
+    _used = set(SAY.values())
+    for f in os.listdir(AUD):
+        if f.endswith('.ogg') and f[:-4] not in _used:
+            os.remove(os.path.join(AUD, f))
 
 blob = json.dumps(SAY, ensure_ascii=False, separators=(',', ':'))
 assert '</script' not in blob
