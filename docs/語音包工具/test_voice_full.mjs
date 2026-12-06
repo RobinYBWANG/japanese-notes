@@ -182,7 +182,7 @@ const subTabs = await page.evaluate(() => {
   for (let n = 1; n <= 12; n++) { switchLesson(n); o[n] = [...document.querySelectorAll('#subtabs .subtab')].map(e => e.textContent); }
   return o;
 });
-ok('第4〜7課沒有形容詞分頁', [4, 5, 6, 7].every(n => !subTabs[n].includes('形容詞')));
+ok('第4〜6課沒有形容詞分頁、第7課有（文法用到 早い／小さい，2026-12-06 補進單字）', [4, 5, 6].every(n => !subTabs[n].includes('形容詞')) && subTabs[7].includes('形容詞'));
 ok('有形容詞的課仍保留形容詞分頁', [1, 2, 3, 8].every(n => subTabs[n].includes('形容詞')));
 // 開啟時 lesson/section 是從 localStorage 讀回來的，測試一律從第1課開始，
 // 所以「第8課存著就載入失敗」這種 bug 之前整組測試都抓不到（2026-10-18 線上出包）。
