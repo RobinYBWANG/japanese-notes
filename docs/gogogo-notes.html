@@ -6922,16 +6922,11 @@ let lesson=(function(){const s=localStorage.getItem(AKEY);return s===null?NaN:+s
 if(!(lesson===ALL||LESSON_KEYS.indexOf(lesson)>=0))lesson=LESSON_KEYS.length?LESSON_KEYS[0]:ALL;
 let section=localStorage.getItem(SKEY)||'vocab';
 
-/* 頁籤圖：大耳狗 15 張（img/tab/gogogo/01〜15.png，2026-10-24 從使用者給的貼圖切出來、去背、臉填白）。
-   第1〜10課依序用 01〜10，總學習用 15；11〜14 備用。要換圖只改這兩行 */
-const TAB_ICONS=['01','02','03','04','05','06','07','08','09','10'];
-const TAB_ICON_ALL='15';
+/* 頁籤貼圖（大耳狗）2026-12-11 使用者要求拿掉；.tabimg 樣式留著，之後換新圖用 */
 function renderTabs(){
   const el=document.getElementById('tabs');el.innerHTML='';
   LESSON_KEYS.concat([ALL]).forEach(function(n,i){
     const t=document.createElement('div');t.className='tab'+(n===lesson?' active':'');
-    const im=document.createElement('img');im.className='tabimg';im.alt='';im.draggable=false;
-    im.src='img/tab/gogogo/'+(n===ALL?TAB_ICON_ALL:TAB_ICONS[i%TAB_ICONS.length])+'.png';t.appendChild(im);
     const nm=document.createElement('span');nm.className='tname';nm.innerHTML=hh(lessonName(n)).replace(/\n/g,'<br>');t.appendChild(nm);
     const zh=(DATA.zh||{})[n];if(zh)t.title=zh;
     t.addEventListener('click',function(){switchLesson(n);});el.appendChild(t);

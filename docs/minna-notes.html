@@ -12749,8 +12749,7 @@ function renderTabs(){
     const t=document.createElement('div');
     t.className='tab'+(n===lesson?' active':'');
     t.title='點擊切換 · 雙擊改標題（可換行）';
-    /* 標籤左邊的熊貓：第1〜12課用 2〜13 號、數字 14、總學習 15（圖在 img/tab/） */
-    const im=document.createElement('img');im.className='tabimg';im.src='img/tab/panda-'+String(n+1).padStart(2,'0')+'.png';im.alt='';im.draggable=false;t.appendChild(im);
+    /* 頁籤貼圖（熊貓）2026-12-11 使用者要求拿掉；.tabimg 樣式留著，之後換新圖用 */
     const nm=document.createElement('span');nm.className='tname';
     nm.innerHTML=esc(lessonName(n)).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/\n/g,'<br>');
     t.appendChild(nm);

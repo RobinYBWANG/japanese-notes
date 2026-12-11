@@ -989,3 +989,8 @@ ode_modules`)。
 - sayForceKana +降ります（引擎念 おります；第10課 おります 那列也改唸假名，結果一樣）、九份、陽明山、日本人（引擎念 にっぽんじん）。
 - 第7課因此多了形容詞分頁：test_voice_full 改成「第4〜6課沒有、第7課有」，CLAUDE.md 同步。文法小考重產（第1、3、6課替換槽換了幾句）、補 153 個 clip。
 - 驗證：test_voice_full 83 PASS、test_kana 0 FAIL、test_autoplay 0 errors；第1〜12課所有單字三個聲音都有音檔、各分頁 🔊 都有、375／1280 無溢出、無 JS 錯誤。
+
+## 2026-12-11 拿掉頁籤貼圖（未 commit）
+- 使用者要求先把兩種貼圖都刪掉（之後要換）：minna 課次頁籤的熊貓（img/tab/panda-02〜16.png）、GOGOGO 頁籤的大耳狗（img/tab/gogogo/01〜15.png）。
+- 兩頁拿掉建 <img class="tabimg"> 的程式（GOGOGO 連 TAB_ICONS 常數一起拿掉）；.tabimg 樣式留著給新圖用。圖檔整個 docs/img/tab 移到 _to_delete/img-tab_2026-12-11（不在 git，git 歷史也還有）。
+- test_gogogo 原本檢查「頁籤圖都是大耳狗、都載得到」，改成「頁籤沒有貼圖」。test_gogogo 47 PASS、test_voice_full 83 PASS；兩頁載入無錯誤。
