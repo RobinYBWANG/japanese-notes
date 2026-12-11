@@ -994,3 +994,10 @@ ode_modules`)。
 - 使用者要求先把兩種貼圖都刪掉（之後要換）：minna 課次頁籤的熊貓（img/tab/panda-02〜16.png）、GOGOGO 頁籤的大耳狗（img/tab/gogogo/01〜15.png）。
 - 兩頁拿掉建 <img class="tabimg"> 的程式（GOGOGO 連 TAB_ICONS 常數一起拿掉）；.tabimg 樣式留著給新圖用。圖檔整個 docs/img/tab 移到 _to_delete/img-tab_2026-12-11（不在 git，git 歷史也還有）。
 - test_gogogo 原本檢查「頁籤圖都是大耳狗、都載得到」，改成「頁籤沒有貼圖」。test_gogogo 47 PASS、test_voice_full 83 PASS；兩頁載入無錯誤。
+
+## 2026-12-11 網站先不放任何圖（貼圖與 favicon 都拿掉，圖檔留在 repo）
+- 使用者發現書籤上還是熊貓：那是 docs/favicon.png（64×64 熊貓），9 頁（index、kana、minna、n4-mock-easy、n5-grammar、n5-mock-easy、n5-mock-full、n5-vocab、stats）用 <link rel="icon"> 指向它；這 9 行都拿掉，favicon.png 檔案留著。
+- 使用者想改用卡比獸（自己提供的寶可夢官方 LINE 貼圖）：切好的 40 張只放 output/卡比獸貼圖_v1 自用，不放進公開網站與公開 repo（版權）。討論過真的鎖起來的做法（搬 Cloudflare Pages＋Access 登入、repo 改私人；代價：換網址、別人進不來、舊紀錄看不到），使用者決定先不做。
+- 改畫原創角色「狸ちゃん」14 張＋favicon（docs/語音包工具/make_tab_icons.py → docs/img/tab/tanuki/），照使用者挑的 14 個動作各一張；最後使用者決定網站先都不放圖，這套只留在 repo 備用，頁面沒有引用。
+- 使用者要求舊圖也留在 repo：上一個 commit（1e12fa10）刪掉的 docs/img/tab/panda-02〜16.png、docs/img/tab/gogogo/01〜15.png 從 git 還原回來（頁面不引用）。
+- 驗證：兩本筆記頁籤沒有圖、載入無錯誤；test_gogogo、test_voice_full 全過。
