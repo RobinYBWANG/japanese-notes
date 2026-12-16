@@ -48,6 +48,7 @@ rep("jumpTo(14,", "jumpTo(15,", h.count("jumpTo(14,"))
 rep("if(!(pl>=1&&pl<=12))pl=(lesson>=1&&lesson<=12)?lesson:1;", "if(!(pl>=1&&pl<=13))pl=(lesson>=1&&lesson<=13)?lesson:1;")
 rep("const ADV_FROM=8", "const ADV_FROM=1")          # 初級二每課都有副詞分頁
 rep("const JQ_FROM=7", "const JQ_FROM=1")            # 助詞小考每課都有（有題目才出）
+rep("const JQ_MAXLES=12;", "const JQ_MAXLES=13;")     # 總表小考出到第25課（內部 13）
 # 課次標籤：第N課 → 第(N+12)課
 for a in ["'第'+les+'課'", "'第'+v.les+'課'", "'第'+avRow.les+'課'", "'第'+r.les+'課'", "'第'+aaRow.les+'課'",
           "'第'+agRow.les+'課'", "'第'+tr.dataset.les+'課'"]:

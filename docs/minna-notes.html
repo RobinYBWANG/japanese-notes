@@ -577,7 +577,6 @@
   .homelnk{font-size:13px;text-decoration:none;color:var(--ink);background:#fff;
     border:1px solid var(--line);border-radius:16px;padding:4px 11px;white-space:nowrap}
   .homelnk:hover{border-color:var(--accent2);color:var(--accent2)}
-.jq-x-hint{font-size:12px;color:#8a95a1;margin:2px 0 4px}
 </style>
 <script>
 /* ===== 模式偵測 =====
@@ -724,7 +723,7 @@ B: はい、学生です。
 <div id="gram-body"></div>
 </div></div>
 <div id="panel-alljoshi" style="display:none">
-  <div id="alljoshi-quiz"><button class="aq-collapse" title="收合／展開小考">▲</button><span class="aq-mini-label">📝 助詞小考（點右邊 ▼ 展開）</span><div class="aq-modes"><div class="jq-line" id="ajq-line">—</div><span class="aq-count" id="ajq-count"></span><button id="ajq-send" title="對答案">送出</button><button id="ajq-next" title="下一題">下一題 ▶</button><button id="ajq-restart" title="重新抽 50 題">🔁 重考</button></div><div class="aq-body"><div class="jq-x-hint">選單裡的 <b>X</b>＝這一格不用填助詞</div><div class="jq-fb" id="ajq-fb"></div></div></div>
+  <div id="alljoshi-quiz"><button class="aq-collapse" title="收合／展開小考">▲</button><span class="aq-mini-label">📝 助詞小考（點右邊 ▼ 展開）</span><div class="aq-modes"><div class="jq-line" id="ajq-line">—</div><span class="aq-count" id="ajq-count"></span><button id="ajq-send" title="對答案">送出</button><button id="ajq-next" title="下一題">下一題 ▶</button><button id="ajq-restart" title="重新抽 50 題">🔁 重考</button></div><div class="aq-body"><div class="jq-fb" id="ajq-fb"></div></div></div>
   <div class="ghint">🔤 <b>助詞總表</b>：三張表 39 種用法（唯讀參考），筆記欄前的標籤是課本教到的課次。點 🔊 可聽例句發音。</div>
   <div id="alljoshi-body"></div>
 </div>
@@ -13357,7 +13356,7 @@ const JQ_NONE='X';               /* 助詞總表小考多一個選項 X＝這格
 const JQ_ORDER=['は','が','を','に','で','へ','と','から','まで','も','の','や','か','ね','よ','でも','より','ほど','だけ','ぐらい','しか'];
 const JQ_MULTI=['しか','から','まで','でも','より','ほど','だけ','ぐらい'];   /* くらい 不切：選單沒有它（何回くらい、どのくらい 會變成答不了的題，2026-11-28） */
 /* 結尾剛好是助詞的字，但那不是助詞 */
-const JQ_BAD=['どのくらい','とても','いつも','ちょっと','もう','ずっと','きっと','もっと','やっと','なに','なん','これから','それから',
+const JQ_BAD=['この','その','あの','どの','ですから','どのくらい','とても','いつも','ちょっと','もう','ずっと','きっと','もっと','やっと','なに','なん','これから','それから',
   'だから','こんにちは','こんばんは','まだ','どうも','たぶん','あまり','よく','また','じゃ','では','でも','ときどき','いっしょに'];
 /* 自動抓到的助詞給一句通用說明（手寫題與助詞表的題目有各自更準的說明） */
 const JQ_GLOSS={'は':'主題：這句在講什麼。','が':'主語：誰／什麼。','を':'動作直接作用的對象。',
@@ -13405,7 +13404,7 @@ function jqToks(jp){
   const out=[];
   jp.split(/[\s　]+/).filter(Boolean).forEach(function(w){
     let s='',first=true;
-    for(const ch of w){s+=ch;if(ch==='、'){out.push({t:s,glue:!first});s='';first=false;}}
+    for(const ch of w){s+=ch;if(ch==='、'||ch==='。'){out.push({t:s,glue:!first});s='';first=false;}}
     if(s)out.push({t:s,glue:!first});
   });
   return out;
@@ -13421,6 +13420,8 @@ function jqCut(jp){                       /* 把句子切成 segs／slots（自�
       for(let k=0;k<JQ_MULTI.length;k++){const m=JQ_MULTI[k];if(core.length>m.length&&core.slice(-m.length)===m){p=m;break;}}
       if(!p){const c=core.slice(-1);if(core.length>1&&JQ_ORDER.indexOf(c)>=0)p=c;}
     }
+    /* な形容詞＋で（にぎやかで いいです）是形容詞的變化，不是助詞（2026-12-16） */
+    if(p==='で'&&jqNa()[core.slice(0,-1)])p=null;
     /* 句尾的「か」不挖空（「学生です|か|」這種題目沒什麼練習價值） */
     if(p==='か'&&i===toks.length-1)p=null;
     if(p){
@@ -13434,6 +13435,10 @@ function jqCut(jp){                       /* 把句子切成 segs／slots（自�
   segs.push(buf);
   return {segs:segs,slots:slots};
 }
+let JQ_NA=null;
+function jqNa(){if(JQ_NA)return JQ_NA;JQ_NA={};for(const k in workbook.lessons)(workbook.lessons[k]||[]).forEach(function(r){if(r.pos==='adjna'){if(r.word)JQ_NA[r.word]=1;if(r.kana)JQ_NA[r.kana]=1;}});return JQ_NA;}
+/* 助詞總表小考只出到這一課（助詞表裡有之後課次的參考列，例如 病気で、〜と 言います，還沒學不出題） */
+const JQ_MAXLES=12;
 let JQ_BANK=null;
 function jqBank(){
   if(JQ_BANK)return JQ_BANK;
@@ -13450,6 +13455,8 @@ function jqBank(){
   function put(q0){
     const q=dropHeadWa(q0);
     if(!q.slots.length||!q.say)return;
+    /* 單獨一個英文字母（ポテトフライの S を…＝薯條小份）看不出是什麼，不出題（2026-12-16 使用者反映） */
+    if(/(^|[\s　])[A-Za-zＡ-Ｚａ-ｚ](?=$|[\s　])/.test(q.segs.join(' ')))return;
     const k=q.segs.join('\u0001').replace(/[。．\s\u3000]/g,'')+'\u0002'+q.slots.map(function(s){return s.a.join('/');}).join(',');
     if(seen[k])return;seen[k]=1;out.push(q);
   }
@@ -13486,7 +13493,7 @@ function jqBank(){
       let jp=jqPlain(m[1]);
       if(/[✗✕❌⭕○×]/.test(jp))continue;               /* 錯誤示範不出題 */
       if(/[（(][^）)]*[）)]/.test(jp))continue;          /* 「日曜日（に）」這種可省略的不出題 */
-      jp=jp.replace(/^[―—\-]\s*/,'').replace(/^[A-Zａ-ｚ]\s*[：:]\s*/,'');
+      jp=jp.replace(/^[―—\-＝=]\s*/,'').replace(/^[A-Zａ-ｚ]\s*[：:]\s*/,'');
       const cut=jqCut(jp);
       /* 括號裡是文法補充，逐格說明已經有了，翻譯只留主句 */
       put({les:les,segs:cut.segs,slots:cut.slots,zh:jqPlain(m[3]).replace(/（[^（）]*）/g,'').trim(),say:m[2]});
@@ -13537,7 +13544,7 @@ function jqMake(ids,opt){
     return JQ_ORDER.filter(function(p){return s[p];});
   }
   function deal(size){
-    const all=jqBank().filter(function(q){return (opt.scoped?q.les<=lesson:true)
+    const all=jqBank().filter(function(q){return (opt.scoped?q.les<=lesson:q.les<=JQ_MAXLES)
       &&(opt.withX||!q.slots.some(function(s){return s.a.indexOf(JQ_NONE)>=0;}));});
     /* 本課的題目每兩題多放一份（權重 ×1.5）——「稍微高一點點」，不會把前面幾課擠掉 */
     const w=[];let dup=0;
