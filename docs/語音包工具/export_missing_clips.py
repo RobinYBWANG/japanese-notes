@@ -231,6 +231,12 @@ if _m:
         for _k in json.loads(_lst):
             add(_k.split('・')[0])
 
+# K. 時間頁的「時段（口語）」表：renderTime() 用 const PD=[[漢字,假名,中文],…] 即時組，掃 B 掃不到（2026-12-16 加 今日〜明日の朝 時查到）。
+_m = re.search(r'const PD=\[(.*?)\];', h, re.S)
+if _m:
+    for _k in re.findall(r"\['[^']*','([^']*)','", _m.group(1)):
+        add(_k)
+
 # B. data-say
 for t in re.findall(r'data-say="([^"]*)"', h):
     if not CODEY.search(t):
