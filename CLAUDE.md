@@ -133,6 +133,7 @@ n5-vocab 改內容後跑 `n5vocab_audio.py` + `test_n5vocab.mjs`;n5-grammar 跑 
 - ./input/        唯讀投放區(我丟檔案,你分析)
 - ./output/       你產出的交付物(_vN 版本化)
 - ./docs/         **GitHub Pages 發布來源(main /docs)**,所有筆記頁面與工具都在這裡,不歸 input/output 管。
+  - `docs/img/mock/` 模擬考題目的圖;`docs/img/tab/<主題>/` 頁籤與標題用的貼圖(panda、cinnamoroll 在 git;snorlax、nyanko 只在本機、.gitignore 擋掉)。頁面目前都沒有引用貼圖。
 - ./worker/       Cloudflare Worker 原始碼(`ga-stats` = 網站統計頁的後端),用 `npx wrangler deploy` 上線,不在 Pages 上。
 - (整個專案資料夾 = git repo `RobinYBWANG/japanese-notes`(2026-10-02 帳號名大小寫改了);`output/ input/ _to_delete/` 在 .gitignore,不上 git。)
 - ./_to_delete/   待刪暫存區。**2026-08-22 起本機可直接刪檔**,這裡只放「不確定要不要留」的東西。

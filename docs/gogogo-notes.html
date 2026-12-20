@@ -3,6 +3,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>【語音版】日本語GOGOGO 1 筆記</title>
+<link rel="icon" type="image/png" href="img/tab/nyanko/04.png">
+<link rel="apple-touch-icon" href="img/tab/nyanko/04.png">
 <style>
   :root{
     --bg:#f4f6f8;--ink:#1f2933;--sub:#6b7580;--accent:#2e7d6b;--accent2:#c0392b;
@@ -6922,11 +6924,13 @@ let lesson=(function(){const s=localStorage.getItem(AKEY);return s===null?NaN:+s
 if(!(lesson===ALL||LESSON_KEYS.indexOf(lesson)>=0))lesson=LESSON_KEYS.length?LESSON_KEYS[0]:ALL;
 let section=localStorage.getItem(SKEY)||'vocab';
 
-/* 頁籤貼圖（大耳狗）2026-12-11 使用者要求拿掉；.tabimg 樣式留著，之後換新圖用 */
+/* 頁籤貼圖（本機版，2026-12-20）：img/tab/nyanko/ 依序 01〜（超過 15 張就從頭輪）；圖不在 git，找不到就拿掉 */
 function renderTabs(){
   const el=document.getElementById('tabs');el.innerHTML='';
   LESSON_KEYS.concat([ALL]).forEach(function(n,i){
     const t=document.createElement('div');t.className='tab'+(n===lesson?' active':'');
+    const im=document.createElement('img');im.className='tabimg';im.alt='';im.draggable=false;im.onerror=function(){this.remove();};
+    im.src='img/tab/nyanko/'+String(i%15+1).padStart(2,'0')+'.png';t.appendChild(im);
     const nm=document.createElement('span');nm.className='tname';nm.innerHTML=hh(lessonName(n)).replace(/\n/g,'<br>');t.appendChild(nm);
     const zh=(DATA.zh||{})[n];if(zh)t.title=zh;
     t.addEventListener('click',function(){switchLesson(n);});el.appendChild(t);

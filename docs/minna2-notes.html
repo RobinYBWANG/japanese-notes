@@ -3,6 +3,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>【語音版】大家的日本語初級二筆記</title>
+<link rel="icon" type="image/png" href="img/tab/nyanko/04.png">
+<link rel="apple-touch-icon" href="img/tab/nyanko/04.png">
 <style>
   :root{
     --bg:#f4f6f8;--ink:#1f2933;--sub:#6b7580;--accent:#2e7d6b;--accent2:#c0392b;
@@ -1143,7 +1145,8 @@ function renderTabs(){
     const t=document.createElement('div');
     t.className='tab'+(n===lesson?' active':'');
     t.title='點擊切換 · 雙擊改標題（可換行）';
-    /* 頁籤貼圖（熊貓）2026-12-11 使用者要求拿掉；.tabimg 樣式留著，之後換新圖用 */
+    /* 頁籤貼圖（本機版，2026-12-20）：圖在 img/tab/nyanko/（.gitignore 擋掉，網站上沒有）；找不到圖就整個拿掉，網站上看起來跟沒放一樣 */
+    const im=document.createElement('img');im.className='tabimg';im.alt='';im.draggable=false;im.onerror=function(){this.remove();};im.src='img/tab/nyanko/'+String(n).padStart(2,'0')+'.png';t.appendChild(im);
     const nm=document.createElement('span');nm.className='tname';
     nm.innerHTML=esc(lessonName(n)).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/\n/g,'<br>');
     t.appendChild(nm);

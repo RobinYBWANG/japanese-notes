@@ -43,9 +43,15 @@ const browser = await chromium.launch();
   ok('真頁面：第一次打開停在第一課（不是總學習）', r.first === (r.lessons ? 1 : 0));
   ok('真頁面：頁籤數＝課數＋總學習', r.tabs === r.lessons + 1);
   ok('真頁面：音檔資料夾是 audio/gogogo/', r.base === 'audio/gogogo/');
-  // 頁籤貼圖 2026-12-11 拿掉（使用者要求）：頁籤上不應該再有圖
-  const icons = await page.evaluate(() => document.querySelectorAll('#tabs .tabimg, #tabs img').length);
-  ok('真頁面：頁籤沒有貼圖', icons === 0);
+  // 頁籤貼圖（本機版，2026-12-20）：圖在 img/tab/nyanko/（不上 git）。本機有圖就每張都要載得到、照順序；沒有圖（網站上）頁籤就不能留空的 img
+  const icons = await page.evaluate(async () => {
+    const imgs = [...document.querySelectorAll('#tabs img')];
+    await Promise.all(imgs.map(im => im.complete ? 0 : new Promise(r => { im.onload = im.onerror = r; })));
+    await new Promise(r => setTimeout(r, 50));
+    return [...document.querySelectorAll('#tabs img')].map(im => ({ src: im.getAttribute('src'), ok: im.naturalWidth > 0 }));
+  });
+  ok('真頁面：頁籤貼圖不是全沒有就是全載得到（' + icons.length + ' 張）',
+     icons.length === 0 || (icons.length === r.lessons + 1 && icons.every((x, i) => x.ok && x.src === 'img/tab/nyanko/' + String(i % 15 + 1).padStart(2, '0') + '.png')));
   ok('真頁面：每個 🔊 都有音檔（' + r.says + ' 句，缺 ' + r.miss.length + '）' + (r.miss.length ? ' ' + r.miss.slice(0, 10).join('｜') : ''), r.miss.length === 0);
   if (r.miss.length) console.log('  缺音檔：', r.miss.slice(0, 10));
 

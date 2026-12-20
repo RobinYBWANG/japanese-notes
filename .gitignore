@@ -16,3 +16,7 @@ _to_delete/
 
 # Cloudflare wrangler 的本機暫存
 .wrangler/
+
+# 卡比獸、貓咪老師貼圖：只放本機，不上 git（有版權，repo 與網站是公開的；2026-12-20）
+docs/img/tab/snorlax/
+docs/img/tab/nyanko/
