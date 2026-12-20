@@ -1024,3 +1024,9 @@ ode_modules`)。
 - output/ 依使用者要求清空，只先留 N4簡易模擬考規劃_v1.md（CLAUDE.md 有指到它，且 output 不在 git、刪了救不回來），等使用者確認。
 - 同日補：貓咪老師本機資料夾（docs/img/tab/nyanko/，不上 git）刪掉舊 01〜10，原 11〜17 改成 01〜07；使用者再給 8 張 LINE 貼圖（本來就是透明背景），拿掉日文字（ドヤッ、じー、なるほど、ちらり、ギクッ；ドヤッ／なるほど 跟貓連在一起，用文字顏色＋外框白邊去掉），保留非文字的裝飾（？？、燈泡、點點、動作線、閃光），編成 08〜15。共 15 張。
 - 同日補：使用者要求本機預覽（知道有版權問題、不 push）：minna 頁籤 01〜14、初級二 01〜15、GOGOGO 依序 01〜11 用 img/tab/nyanko/；圖找不到（網站上）就把 img 拿掉，頁籤跟沒放一樣（mv 走資料夾實測 0 張、無錯誤）。11 頁加 `<link rel="icon">`／`apple-touch-icon` 指向 nyanko/04.png（網站上這個檔不存在）。test_gogogo 改成「全沒有或全載得到」。所有測試 0 FAIL。未 commit。
+- 同日補：使用者要求刪掉卡比獸、熊貓、大耳狗：docs/img/tab/panda（16，含舊 favicon）、cinnamoroll（15）從 git 移除並刪檔，snorlax（40，本機）刪檔；.gitignore 只留 nyanko。docs/img/tab 現在只剩本機的 nyanko/。
+
+## 2026-12-20 整理專案資料夾（未 commit）
+- 刪掉：所有 .DS_Store（8 個）；_to_delete 裡的熊貓／大耳狗舊備份與原創狸貓（使用者不要）；docs/工具/git-wrap.sh（Cowork 時代，已 RETIRED）；語音包工具 7 支內嵌時代／Cowork 舊管線（collect_dom、gen_full_manifest、synth_full、supervisor、add_verb_clips、add_missing_clips、add_datasay_clips，已被 本機補音檔.py＝export_missing_clips＋merge_clips 取代；README 檔案清單同步、歷史段落加註）。
+- 使用者決定移除 input/、output/：N4簡易模擬考規劃_v1.md 搬到 _context/on-demand/N4簡易模擬考規劃.md（有之後加回數的規格與 ChatGPT 圖片 prompt），其餘 output 已清。CLAUDE.md 的 input／output 兩節換成「交付檔案」一節（不再建這兩個資料夾；給使用者的圖用 SendUserFile；要留的文件放 _context/on-demand）；folder map、reference F7／F17／E2、toolchain 同步。
+- 保留：.wrangler/（wrangler 部署快取，已 ignore）、_to_delete/（空的，慣例上留著）、add_ga.py（頁面註解說 GA ID 由它寫入）。

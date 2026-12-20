@@ -202,15 +202,10 @@ python3 語音包工具/merge_clips.py docs/minna-notes.html new-clips.json
 
 ## 檔案清單
 
+內嵌時代／Cowork 的舊管線（collect_dom、gen_full_manifest、synth_full、supervisor、add_verb_clips、add_missing_clips、add_datasay_clips）2026-12-20 已刪除，下面「現況」「增量更新」「Cowork」幾段只是歷史紀錄；要看原檔去 git 歷史。
+
 | 檔案 | 用途 |
 |---|---|
-| collect_dom.mjs | Playwright 走遍全課全分頁收 DOM `data-say` |
-| gen_full_manifest.py | 產文本清單＋朗讀套組（rtmpl Python port，固定種子） |
-| synth_full.py | 批次合成（cached 自動跳過） |
-| supervisor.sh | 引擎看門狗 |
-| add_verb_clips.py | 就地更新 vv-data 的範本（動詞活用形補 clip） |
-| add_missing_clips.py | **單字**缺音檔一鍵補齊（sayText＋kana＋動詞活用形），add_verb_clips 的超集 |
-| add_datasay_clips.py | **HTML 裡所有 `data-say`**（文法例句等）缺音檔一鍵補齊 |
 | 本機補音檔.py | **【本機，現在用這支】** 起引擎 → export → merge 一步跑完 |
 | export_missing_clips.py | 只匯出缺的 clip 成小 JSON，不改 HTML（單字＋data-say 聯集） |
 | merge_clips.py | 把 clip 包併進 vv-data，冪等、就地 |

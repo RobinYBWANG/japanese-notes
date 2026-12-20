@@ -156,7 +156,7 @@ fd=os.open(P, os.O_WRONLY|os.O_TRUNC); os.write(fd, out.encode('utf-8')); os.fsy
   判斷真差異一律加 `--ignore-cr-at-eol`（**只有 diff 有這個選項，status 沒有**）。
 - **diff 爆 token**：HTML 是超長單行，用 `--numstat`；要看內容再
   `git diff … | grep -E "^[+-][^+-]" | cut -c1-150`。
-- `docs\工具\git-wrap.sh` 的 `g` / `publish` 是為了繞開「device_bash 不能刪 `.lock`」而生的。
+- Cowork 時代的 `docs\工具\git-wrap.sh`（`g` / `publish`，繞開「device_bash 不能刪 `.lock`」）2026-12-20 已刪除。
   **在 Claude Code 底下可以直接用原生 git**，那些包裝不再必要（但也不會壞）。
 - `.git` 在 Windows 這台有 321MB（211 個 loose object 從沒 gc 過；GitHub 端只有 61MB）。想瘦身跑 `git gc`（使用者決定）；Mac 用 clone 拿到的天生就是打包好的。
 - GitHub 限制其實很寬：單檔 push 100MB 才擋（50MB 起警告）、Pages 站台 1GB。音檔外置後 HTML 0.8MB、`docs/audio/` 36MB／11,526 檔。
@@ -184,7 +184,7 @@ fd=os.open(P, os.O_WRONLY|os.O_TRUNC); os.write(fd, out.encode('utf-8')); os.fsy
 ## 6. 兩台電腦同步（2026-09-08 起整個專案資料夾就是 repo）
 
 - **開工先 `git pull`**、收工 push；CLAUDE.md、_context/ 都在 git 裡，另一台改過的東西靠這個過來。
-- 網站只發布 `docs/`（GitHub Pages = main /docs）；`output/ input/ _to_delete/` 在 .gitignore，不會同步。
+- 網站只發布 `docs/`（GitHub Pages = main /docs）；`_to_delete/` 在 .gitignore，不會同步（input/、output/ 2026-12-20 已移除）。
 - 換行：Windows 這台 system 層級 `core.autocrlf=true`、Mac 不設；root `.gitattributes` 的 `* text=auto` 讓 repo 內一律 LF。
 - 日文資料夾名（語音包工具／工具）：兩台都 `git config --global core.precomposeunicode true`（Mac 必要、Windows 無害）。
 - **新 clone 之後**：`cd docs/語音包工具 && npm ci && npx playwright install chromium`（node_modules 與 Chromium 不在 repo）。

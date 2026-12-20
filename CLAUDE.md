@@ -91,7 +91,7 @@ n5-vocab 改內容後跑 `n5vocab_audio.py` + `test_n5vocab.mjs`;n5-grammar 跑 
 ## N4 模擬考（簡易版）—— 2026-10-26 開始
 
 `docs\n4-mock-easy.html`:頁面程式沿用 N5 簡易版,每回 45 題(正式 N4 各大題的一半,含 N5 沒有的「用法」),
-時間 13／28／18 分,合格總分 90(38／19)。先做 5 回,規劃與圖片 prompt 在 `output\N4簡易模擬考規劃_v1.md`。
+時間 13／28／18 分,合格總分 90(38／19)。先做 5 回,規劃與圖片 prompt 在 `_context\on-demand\N4簡易模擬考規劃.md`(加回數時再讀)。
 - **題目只改 `n4_bank.py`**(每個題型一個 list,新題加在最後面;考卷依序切,第 1 回＝各題型最前面的題,回數自動算)
 - 管線:`build_n4mock.py`(嵌進頁面＋體檢:N4 漢字 `n4_level.py`、缺圖、讀解切回)→ `mock_audio.py ..\n4-mock-easy.html --prune` → `test_n4mock.mjs`(`NP` 改成目前回數)
 - 圖:四格圖 `img/mock/n4-l1-XX.png`、場景圖 `n4-l3-XX.png`(使用者用 ChatGPT 產,我切)。GA 的 `exam_type` 是 `n4easy`
@@ -130,12 +130,10 @@ n5-vocab 改內容後跑 `n5vocab_audio.py` + `test_n5vocab.mjs`;n5-grammar 跑 
 
 ## Folder map(本層)
 - ./_context/     context 檔(依下方 load policy 載入)
-- ./input/        唯讀投放區(我丟檔案,你分析)
-- ./output/       你產出的交付物(_vN 版本化)
-- ./docs/         **GitHub Pages 發布來源(main /docs)**,所有筆記頁面與工具都在這裡,不歸 input/output 管。
-  - `docs/img/mock/` 模擬考題目的圖;`docs/img/tab/<主題>/` 頁籤與標題用的貼圖(panda、cinnamoroll 在 git;snorlax、nyanko 只在本機、.gitignore 擋掉)。頁面目前都沒有引用貼圖。
+- ./docs/         **GitHub Pages 發布來源(main /docs)**,所有筆記頁面與工具都在這裡。
+  - `docs/img/mock/` 模擬考題目的圖;`docs/img/tab/nyanko/` 頁籤與小圖示用的貓咪老師貼圖,**只在本機**(.gitignore 擋掉,網站上沒有;頁面找不到圖就不顯示)。
 - ./worker/       Cloudflare Worker 原始碼(`ga-stats` = 網站統計頁的後端),用 `npx wrangler deploy` 上線,不在 Pages 上。
-- (整個專案資料夾 = git repo `RobinYBWANG/japanese-notes`(2026-10-02 帳號名大小寫改了);`output/ input/ _to_delete/` 在 .gitignore,不上 git。)
+- (整個專案資料夾 = git repo `RobinYBWANG/japanese-notes`(2026-10-02 帳號名大小寫改了);`_to_delete/` 在 .gitignore,不上 git。)
 - ./_to_delete/   待刪暫存區。**2026-08-22 起本機可直接刪檔**,這裡只放「不確定要不要留」的東西。
 
 ## Context load policy — 每個新 task 開始時
@@ -193,25 +191,14 @@ SESSION-WRAP ritual — 有實質工作的 session 結束前執行(任何表達�
 - 必須活過本 session 的半成品思路 -> notes.md(wrap 時排空)
 寫入追蹤檔時簡短說一聲,如「(noted to todo)」。
 
-## input/
-- 唯讀工作區。我丟檔,你依當前任務 ON DEMAND 讀取分析。
-- 絕不在 input/ 內寫入、搬移、改名、刪除。可有子資料夾。
-- session 開始不要自動讀 input/ — 它是工作區,不是 context。
-
-## output/
-- 產出的交付物寫這裡。
-- 版本化:每個產出檔副檔名前加 _vN(如 proposal_v1.docx)。
-  * 新交付物 -> _v1。
-  * 修訂 -> 列出 output/,找同名最高 _vN,寫 _v(N+1)。
-  * 除非我明說,絕不覆蓋或刪除舊版本。
-- 布局:預設 FLAT。我建了子資料夾或要求分組時,該交付物的各版本放
-  output/<name>/<name>_v1.ext、_v2.ext…。
-- 例外:`docs\` 底下的檔案是既有工作檔,原地更新、走 git,不進 output/。
+## 交付檔案(2026-12-20 起沒有 input/、output/)
+- 使用者已移除 input/、output/ 兩個資料夾,不要再建。
+- 使用者給的檔案(圖片、照片)直接在對話裡讀;要給使用者看的截圖、圖片用 SendUserFile 從暫存區傳。
+- 要長期留的文件放 `_context/on-demand/`(進 git、網站不公開);網站用的東西放 `docs/`。
 
 ## Git 流程(repo = 整個專案資料夾;網站只發布 docs/)— 2026-08-22 改為本機直做
 
-在本機 Claude Code 底下用**原生 git**就好(Cowork 時代的 `g` / `publish` 包裝是為了繞開
-「device_bash 刪不掉 `.lock`」而生的,本機不需要;`工具\git-wrap.sh` 留著但不再使用)。
+在本機 Claude Code 底下用**原生 git**就好(Cowork 時代的 `g` / `publish` 包裝 `工具\git-wrap.sh` 已在 2026-12-20 刪除)。
 
 規則:
 

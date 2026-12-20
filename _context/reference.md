@@ -13,7 +13,7 @@
 - F4 | `docs\n5-mock-easy.html` = N5 模擬考簡易版(含 VOICEVOX 聽解音檔) | ACTIVE
 - F5 | `docs\index.html` = 網站首頁,屬網站設計,動之前先問使用者 | LOCKED
 - F6 | `docs\語音包工具\` = 語音重建腳本,README.md 是操作手冊。2026-08-21 從專案根目錄搬進 repo | ACTIVE
-- F7 | `docs\工具\git-wrap.sh` = git 包裝(`g` / `publish`),Cowork 時代的包裝,本機不用;`_GW_REPO` 已指向專案根 | RETIRED
+- F7 | `docs\工具\git-wrap.sh`(Cowork 時代的 git 包裝)2026-12-20 已刪除,要看去 git 歷史 | RETIRED
 - F8 | `_to_delete\` = 待刪暫存區,**2026-08-22 已清空**;本機可直接刪檔,這裡只留「不確定要不要留」的東西 | ACTIVE
 - F9 | 舊母版 `大家的日本語初級筆記.html`、`N5文法總整理.html`、`N5總單字.html` **2026-08-22 已刪除**(內容由 repo 現役檔取代) | DELETED
 - F10 | `build_voice_html.py`(母版→語音版整套替換)已作廢,**2026-08-22 刪除** | DELETED
@@ -24,7 +24,7 @@
 - F13 | 測試三支:`test_voice_full.mjs`(minna,25 項)、`test_kana.mjs`(kana,19 項)、`test_autoplay.mjs`(小抽考自動發音,12 項) | ACTIVE
 - F12 | `docs\kana.html`(2.0MB)= **五十音獨立頁**,104 假名＋例詞＋四題型測驗,自帶 1179 clips;測試 `語音包工具\test_kana.mjs` | ACTIVE
 - F11 | `docs\語音包工具\本機補音檔.py` = 本機補音檔唯一入口(起引擎→export→merge);`node test_voice_full.mjs` 驗證 | ACTIVE
-- F17 | **整個專案資料夾 = git repo**(2026-09-08 合併,步驟見 journal);`docs\` = GitHub Pages 來源(main /docs);`output\ input\ _to_delete\` 在 .gitignore 不上 git;root `.gitattributes` `* text=auto` 統一 LF | ACTIVE
+- F17 | **整個專案資料夾 = git repo**(2026-09-08 合併,步驟見 journal);`docs\` = GitHub Pages 來源(main /docs);`_to_delete\` 在 .gitignore 不上(input\、output\ 2026-12-20 已移除) git;root `.gitattributes` `* text=auto` 統一 LF | ACTIVE
 
 ## 決策(D)
 - D1 | **母版制度廢除**:每個檔案只留一份,全部在 repo 裡。線上版本身在本機就是可編輯的,不需要另一份母版 | LOCKED
@@ -47,7 +47,7 @@
   repo `RobinYBWANG/japanese-notes`(Public,Pages = main / **docs**(2026-09-08 起;整個專案資料夾 = repo));
   **2026-10-02 帳號名從 `RobinYBWang` 改成 `RobinYBWANG`** —— GitHub 會自動轉址，舊 remote 還推得上去但會警告 | ACTIVE
 - E6 | Windows 這台 `core.autocrlf=true`(system 層級)、Mac 不設;`core.precomposeunicode=true` 兩台都設(全域);新 clone 要 `npm ci` + `npx playwright install chromium`(toolchain §6) | ACTIVE
-- E2 | git commit 身分已寫進 git-wrap.sh,不用每次帶 `-c`(本機 stop hook 會建議改 email,不要照做) | LOCKED
+- E2 | git commit 身分在本機 git config(user.name／user.email),不用每次帶 `-c`(本機 stop hook 會建議改 email,不要照做) | LOCKED
 - E3 | `device_commit_files` 的 devicePath 必須是 Windows 路徑;`device_bash` 只吃 `/sessions/...` 路徑 | LOCKED
 - E4 | 雲端容器連不到 `*.github.io` 與 `api.github.com`;驗證線上內容只能用 `raw.githubusercontent.com` | LOCKED
 - E5 | 只有 Cowork 雲端容器能跑 VOICEVOX engine;「在使用者電腦」模式的沙盒不行(下載不了 1.7GB、bash 無法常駐) | LOCKED
