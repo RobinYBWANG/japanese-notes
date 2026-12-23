@@ -1030,3 +1030,8 @@ ode_modules`)。
 - 刪掉：所有 .DS_Store（8 個）；_to_delete 裡的熊貓／大耳狗舊備份與原創狸貓（使用者不要）；docs/工具/git-wrap.sh（Cowork 時代，已 RETIRED）；語音包工具 7 支內嵌時代／Cowork 舊管線（collect_dom、gen_full_manifest、synth_full、supervisor、add_verb_clips、add_missing_clips、add_datasay_clips，已被 本機補音檔.py＝export_missing_clips＋merge_clips 取代；README 檔案清單同步、歷史段落加註）。
 - 使用者決定移除 input/、output/：N4簡易模擬考規劃_v1.md 搬到 _context/on-demand/N4簡易模擬考規劃.md（有之後加回數的規格與 ChatGPT 圖片 prompt），其餘 output 已清。CLAUDE.md 的 input／output 兩節換成「交付檔案」一節（不再建這兩個資料夾；給使用者的圖用 SendUserFile；要留的文件放 _context/on-demand）；folder map、reference F7／F17／E2、toolchain 同步。
 - 保留：.wrangler/（wrangler 部署快取，已 ignore）、_to_delete/（空的，慣例上留著）、add_ga.py（頁面註解說 GA ID 由它寫入）。
+
+## 2026-12-23 — repo 改名 japanese-notes → nihongo(換網址)
+- Why:手機 Safari 喜好項目的圖示一直卡著舊熊貓(repo 已確認無熊貓圖),使用者決定直接換網址重加書籤。
+- What:`gh repo rename nihongo`;本機 remote 改 `https://github.com/RobinYBWANG/nihongo.git`;CLAUDE.md、reference E1、worker README、test_gogogo 的網址改成 /nihongo/。本機資料夾名、Worker(`japanese-notes-stats`)、GCP 專案名都不變。CLAUDE.md 順手更正 nyanko 圖已上網站。
+- Outcome:新網址 200、舊網址 404(GitHub Pages 不轉址);主機仍是 robinybwang.github.io,localStorage 紀錄、GA、統計頁不受影響。test_gogogo 全過。apple-touch-icon 180×180 圖仍待使用者做。

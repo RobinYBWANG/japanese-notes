@@ -61,7 +61,7 @@ GA →「管理」→「資源存取權管理」→ 右上「＋」→「新增�
 ### 四、接上網站
 
 把第三步的網址填進 `docs/stats.html` 最上面的 `WORKER_URL`，commit、push 之後，
-打開 <https://robinybwang.github.io/japanese-notes/stats.html> 輸入密碼就能看。
+打開 <https://robinybwang.github.io/nihongo/stats.html> 輸入密碼就能看。
 
 ## 之後要改
 

@@ -208,7 +208,7 @@ const before2 = fixHtml;
 fixHtml = fixHtml.replace(/const GRAMMAR_PLUS=\{[\s\S]*?\n\};/,
   'const GRAMMAR_PLUS={1:`<h3>補充</h3><div class="gp"><div class="gp-label">補充</div></div>`};');
 if (fixHtml === before2) throw new Error('換不到 GRAMMAR_PLUS，假資料測試會失準');
-const FAKE = 'https://robinybwang.github.io/japanese-notes/gogogo-notes.html';
+const FAKE = 'https://robinybwang.github.io/nihongo/gogogo-notes.html';
 for (const [label, vp] of [['桌機', { width: 1280, height: 900 }], ['手機', { width: 375, height: 812 }]]) {
   const page = await browser.newPage({ viewport: vp });
   const errs = [];
@@ -216,7 +216,7 @@ for (const [label, vp] of [['桌機', { width: 1280, height: 900 }], ['手機', 
   // GA 的請求攔下來丟掉；頁面本身用假資料版本
   await page.route(/googletagmanager\.com|google-analytics\.com/, r => r.abort());
   await page.route(FAKE, r => r.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', body: fixHtml }));
-  await page.route(/japanese-notes\/(img|audio)\//, r => r.abort());
+  await page.route(/nihongo\/(img|audio)\//, r => r.abort());
   await page.goto(FAKE);
   await page.waitForTimeout(500);
   const r = await page.evaluate(() => {

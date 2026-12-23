@@ -1,6 +1,6 @@
 # Project: 日文學習 — Cascading Context(模式三/原生 Projects 版)
 
-本 project 的定位:維護《大家的日本語》初級筆記,並發佈到 GitHub Pages https://robinybwang.github.io/japanese-notes/
+本 project 的定位:維護《大家的日本語》初級筆記,並發佈到 GitHub Pages https://robinybwang.github.io/nihongo/
 Stack / 工具:單檔 HTML(minna-notes.html 約 28MB,內嵌 VOICEVOX 音檔)、VOICEVOX 語音包(docs\語音包工具\)、GitHub Pages、Playwright 驗證
 慣例:繁體中文、回答簡短、用純文字提問(不用選項卡);**母版制度已於 2026-08-21 廢除**,所有檔案只有一份、網站檔都在 `docs\`;**2026-09-08 起整個專案資料夾就是 git repo**(CLAUDE.md、_context/ 也在 git 裡,Windows／Mac 兩台靠 git 同步);**課程內容一動,總學習那邊要一起更新**(見下節);**commit 一律等使用者說「可以」才做**(他要先自己開檔看過;
 覆蓋本機檔案則不用問)、push 一律使用者自己按;新增或修改任何內容後順手跑一次「整理筆記」skill 並補產對應音檔
@@ -131,9 +131,9 @@ n5-vocab 改內容後跑 `n5vocab_audio.py` + `test_n5vocab.mjs`;n5-grammar 跑 
 ## Folder map(本層)
 - ./_context/     context 檔(依下方 load policy 載入)
 - ./docs/         **GitHub Pages 發布來源(main /docs)**,所有筆記頁面與工具都在這裡。
-  - `docs/img/mock/` 模擬考題目的圖;`docs/img/tab/nyanko/` 頁籤與小圖示用的貓咪老師貼圖,**只在本機**(.gitignore 擋掉,網站上沒有;頁面找不到圖就不顯示)。
+  - `docs/img/mock/` 模擬考題目的圖;`docs/img/tab/nyanko/` 頁籤與小圖示用的貓咪老師貼圖(使用者 2026-12-20 自己 push 上網站;頁面找不到圖就不顯示)。
 - ./worker/       Cloudflare Worker 原始碼(`ga-stats` = 網站統計頁的後端),用 `npx wrangler deploy` 上線,不在 Pages 上。
-- (整個專案資料夾 = git repo `RobinYBWANG/japanese-notes`(2026-10-02 帳號名大小寫改了);`_to_delete/` 在 .gitignore,不上 git。)
+- (整個專案資料夾 = git repo `RobinYBWANG/nihongo`(2026-12-23 由 japanese-notes 改名,舊網址失效;本機資料夾名不變);`_to_delete/` 在 .gitignore,不上 git。)
 - ./_to_delete/   待刪暫存區。**2026-08-22 起本機可直接刪檔**,這裡只放「不確定要不要留」的東西。
 
 ## Context load policy — 每個新 task 開始時
