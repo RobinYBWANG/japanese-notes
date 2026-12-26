@@ -55,6 +55,9 @@ for a in ["'第'+les+'課'", "'第'+v.les+'課'", "'第'+avRow.les+'課'", "'第
     var = a[4:-4]
     rep(a, "'第'+(+" + var + "+LES_OFF)+'課'", h.count(a))
 
+# 字串裡面夾著的課次標籤（'<td class="vt-les">第'+v.les+'課</td>' 這種），上面的清單抓不到（2026-12-26 補）
+h = re.sub(r"第'\+([A-Za-z_][\w.]*)\+'課", lambda m: "第'+(+" + m.group(1) + "+LES_OFF)+'課", h)
+
 # ---------- localStorage：初級二自己的 ----------
 rep("const AKEY='jp_vocab_active_v2',SKEY='jp_vocab_section_v2'", "const AKEY='jp2_vocab_active_v2',SKEY='jp2_vocab_section_v2'")
 rep("var NKEY = 'jp_user_notes', OKEY = 'jp_user_allorder';", "var NKEY = 'jp2_user_notes', OKEY = 'jp2_user_allorder';")
@@ -75,6 +78,10 @@ def empty_script(sid, val):
     h = h[:m.start(2)] + val + h[m.end(2):]
 empty_script('jquiz-data', '[]')
 empty_script('gquiz-data', '{}')
+# 朗讀套組存在 vv-data.reading，初級一的要清掉，不然第14〜25課會顯示初級一的朗讀（2026-12-26 發現）
+m = re.search(r'(<script id="vv-data" type="application/json">)(.*?)(</script>)', h, re.S)
+_vv = json.loads(m.group(2)); _vv['reading'] = {}
+h = h[:m.start(2)] + json.dumps(_vv, ensure_ascii=False) + h[m.end(2):]
 
 def empty_obj(name):
     global h

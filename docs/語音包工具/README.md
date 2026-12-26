@@ -7,7 +7,7 @@
 
 | 頁面 | 產生器 | 驗證 |
 |---|---|---|
-| minna-notes／gogogo-notes／kana | `本機補音檔.py <html>`（export_missing_clips → merge_clips） | test_voice_full／test_gogogo／test_kana |
+| minna-notes／minna2-notes／gogogo-notes／kana | `本機補音檔.py <html>`（export_missing_clips → merge_clips） | test_voice_full／test_minna2／test_gogogo／test_kana |
 | n5-vocab | `n5vocab_audio.py`（單一聲音 14；`--prune` 刪用不到的） | test_n5vocab.mjs |
 | n5-grammar | `n5grammar_audio.py`（單一聲音 14；表格格子的中文註解不念，念法特例寫在 OVERRIDE） | test_grammar.mjs |
 | n5-mock-easy | `mock_audio.py` | test_mock.mjs |

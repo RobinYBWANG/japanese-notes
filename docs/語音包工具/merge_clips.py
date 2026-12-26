@@ -78,7 +78,8 @@ _vd = re.search(r'<script[^>]*id="vocab-data"[^>]*>(.*?)</script>', h2, re.S)
 _kd = re.search(r'<script[^>]*id="kana-data"[^>]*>(.*?)</script>', h2, re.S)
 if _vd:
     json.loads(_vd.group(1))
-    assert _vd.group(1).count('\n') > 1000, 'vocab-data 的縮排被壓掉了，這會讓 git diff 無法 review'
+    # 看有沒有 indent=2 的縮排，不看行數（初級二剛開始內容少，行數不到 1000；2026-12-26）
+    assert '\n  "' in _vd.group(1), 'vocab-data 的縮排被壓掉了，這會讓 git diff 無法 review'
 elif _kd:
     json.loads(_kd.group(1))
 assert h2.rstrip().endswith('</html>'), '檔案結尾不對'

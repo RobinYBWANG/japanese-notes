@@ -59,7 +59,8 @@ n5-vocab 改內容後跑 `n5vocab_audio.py` + `test_n5vocab.mjs`;n5-grammar 跑 
 - 內部課號 n＝1〜13 → 顯示第(n+12)課(`LES_OFF=12`);**數字＝14、總學習＝15**(初級一是 13、14)。資料的 `lessons["1"]` 就是第13課。
 - localStorage 的課次／分頁／訪客備註／播放課次用 `jp2_` 開頭,不跟初級一互蓋;語音設定與欄寬共用。GA 書名 `BOOK='大家的日本語 初級二'`。
 - 副詞分頁、助詞小考每課都有(`ADV_FROM=1`、`JQ_FROM=1`);助詞表、連接詞表從空的開始(初級一的列沒有搬過來)。
-- 音檔共用 `audio/minna/`;補音檔跑 `本機補音檔.py ..\minna2-notes.html`。產生器(gen_grammar_quiz、gen_reading)目前寫死讀 minna-notes.html,初級二開始上課時要一起改。
+- 音檔共用 `audio/minna/`;補音檔跑 `本機補音檔.py ..\minna2-notes.html`。產生器吃頁面參數(2026-12-26):`gen_grammar_quiz.py ..\minna2-notes.html`(題目在檔內 `L2`)、`gen_reading.py 1 4 ..\minna2-notes.html`(課號用內部的;樣板在 `TMPL2`,總表 `99 2 ..\minna2-notes.html`)。驗證跑 `test_minna2.mjs`(test_voice_full 寫死初級一)。
+- 程式裡的課次標籤一律是內部課號＋`LES_OFF`(總表、助詞表曾顯示「第1課」,12-26 修;test_minna2 會擋)。
 
 ## 日本語GOGOGO 1 筆記 —— 2026-10-24 開始
 

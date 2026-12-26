@@ -1035,3 +1035,10 @@ ode_modules`)。
 - Why:手機 Safari 喜好項目的圖示一直卡著舊熊貓(repo 已確認無熊貓圖),使用者決定直接換網址重加書籤。
 - What:`gh repo rename nihongo`;本機 remote 改 `https://github.com/RobinYBWANG/nihongo.git`;CLAUDE.md、reference E1、worker README、test_gogogo 的網址改成 /nihongo/。本機資料夾名、Worker(`japanese-notes-stats`)、GCP 專案名都不變。CLAUDE.md 順手更正 nyanko 圖已上網站。
 - Outcome:新網址 200、舊網址 404(GitHub Pages 不轉址);主機仍是 robinybwang.github.io,localStorage 紀錄、GA、統計頁不受影響。test_gogogo 全過。apple-touch-icon 180×180 圖仍待使用者做。
+
+## 2026-12-26 — 初級二 第13課（別々に お願いします）上線內容
+- What:`minna2-notes.html` 內部課號 1 寫入:單字 24(課本 p.18 的 22 個＋上課筆記 誰か、恋人;初級一學過的字備註「初級一第N課出現過」)、文法 ①〜が 欲しいです ②動詞ます形＋たいです(含四種變化) ③疑問詞＋か ④大変 ⑤〜を 散歩します／買い物します、文法測驗 14 題、文法小考 38 題、朗讀 4 套＋總表 2 套、助詞表 3 列(が 想要的對象、を 經過的地方、か 不特定)、音檔 360 個。
+- 產生器改成吃頁面參數(gen_grammar_quiz 的 `L2`、gen_reading 的 `TMPL2`);merge_clips 的縮排檢查改看 indent 不看行數(初級二行數不到 1000 會誤擋)。
+- 順手修 make_minna2 當初留下的兩個問題:vv-data.reading 留著初級一第1〜12課與總表的朗讀(第14〜25課頁籤會顯示初級一朗讀,已清);字串裡夾的課次標籤沒加 LES_OFF(單字/動詞/形容詞/文法/連接詞總表、助詞表顯示「第1課」,已修),make_minna2 一起補。
+- 新增 `test_minna2.mjs`(電腦＋手機各 13 項,全過;故意改壞課次標籤會 FAIL);test_voice_full(初級一)83 項全過。
+- 使用者回覆:筆記那格寫的是「愛馬仕」→ 改成 エルメスの かばん(舊的 黒の 音檔 6 個已刪);「〜へ 〜に 行きます」下週才教;課本第19頁單字是故意不收。

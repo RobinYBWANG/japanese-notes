@@ -40,6 +40,7 @@
 - D9 | localStorage keys:`n5grammar_progress_v1`、`n5_tts`、`n5_header_collapsed`、`jp_user_notes`、`jp_user_allorder` | LOCKED
 - D10 | git 流程(2026-08-22 改):**直接在 `main` 上做,不開分支**,原生 git;commit 等使用者說可以、push 也要他明講。舊 `working` 分支留在本機當還原點 | LOCKED
 
+- D14 | **每一課分兩週上完**(2026-12-26 使用者說明):第一週的筆記只涵蓋一部分文法,課本其他句型等下週筆記再放,不要當成漏掉。使用者沒給的單字頁是**故意不收**(例:初級二第13課 p.19),不要追問 | LOCKED
 - D13 | 五十音 2026-08-22 從 minna-notes 第0課獨立成 `kana.html`,minna 不再有第0課(資料、程式、CSS、音檔都清掉);首頁第一張卡就是它 | LOCKED
 
 ## 環境(E)

@@ -5,12 +5,13 @@
 # HTML 裡那些 rtmpl1..5 / buildReading1..4 的 JS 是死碼，沒有任何地方呼叫，改它不會有效果。
 #
 # 執行：python gen_reading.py 4 [套組數，預設 3]
+#       初級二：python gen_reading.py 1 4 ../minna2-notes.html（課號用內部的 1＝第13課，樣板在 TMPL2）
 #   之後要跑 本機補音檔.py 補新句子的音檔。
 #
 import json, os, random, re, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-HTML = os.path.normpath(os.path.join(HERE, '..', 'minna-notes.html'))
+HTML = os.path.normpath(sys.argv[3] if len(sys.argv) > 3 else os.path.join(HERE, '..', 'minna-notes.html'))
 LES = sys.argv[1] if len(sys.argv) > 1 else '4'
 NSET = int(sys.argv[2]) if len(sys.argv) > 2 else 3
 SEED = 20260823        # 固定種子：同樣的輸入產出同樣的套組，diff 才看得懂
@@ -507,6 +508,45 @@ def rtmpl12(rows, rng):
 TMPL = {'4': rtmpl4, '5': rtmpl5, '6': rtmpl6, '7': rtmpl7, '8': rtmpl8, '9': rtmpl9, '10': rtmpl10, '11': rtmpl11, '12': rtmpl12}
 
 
+def rtmpl13(rows, rng):
+    c = rng.choice
+    return [
+        lambda: ['私は ' + c(['お金', '車', '時間', '恋人', '新しい パソコン']) + 'が 欲しいです。'],
+        lambda: ['A: 何が 欲しいですか。', 'B: ' + c(['車', 'カメラ', '時計', '広い 部屋']) + 'が 欲しいです。'],
+        lambda: ['A: どんな かばんが 欲しいですか。', 'B: ' + c(['エルメスの', '大きい', '軽い']) + ' かばんが 欲しいです。'],
+        lambda: ['A: グッチの かばんですか。', 'B: いいえ、私が 欲しいのは エルメスの かばんです。'],
+        lambda: ['A: 今 何が いちばん 欲しいですか。', 'B: 時間が 欲しいです。'],
+        lambda: ['私は 日本へ 行きたいです。'],
+        lambda: ['A: 週末 何を したいですか。', 'B: ' + c(['海で 泳ぎたいです。', '川で 釣りを したいです。', '公園を 散歩したいです。', 'スキーを したいです。'])],
+        lambda: ['A: 何を 食べたいですか。', 'B: ' + c(['すしが 食べたいです。', 'ラーメンが 食べたいです。', '何も 食べたくないです。'])],
+        lambda: ['A: お正月は 何を したいですか。', 'B: 家族と ゆっくり 休みたいです。'],
+        lambda: ['友達に 会いたいです。'],
+        lambda: ['昨日は 映画を 見たかったです。でも、時間が ありませんでした。'],
+        lambda: ['今日は 疲れましたから、何も したくないです。'],
+        lambda: ['A: 何か 飲みますか。', 'B: ' + c(['はい、コーヒーを お願いします。', 'いいえ、けっこうです。'])],
+        lambda: ['A: 何を 飲みますか。', 'B: ' + c(['ビールを 飲みます。', '紅茶を お願いします。'])],
+        lambda: ['A: 昨日 どこかへ 行きましたか。', 'B: ' + c(['はい、美術館へ 行きました。', 'いいえ、どこへも 行きませんでした。'])],
+        lambda: ['A: 週末 どこかへ 行きますか。', 'B: はい、川へ 行きます。'],
+        lambda: ['A: 誰か いますか。', 'B: はい、います。'],
+        lambda: ['A: 誰か 行きますか。', 'B: 私が 行きます。'],
+        lambda: ['A: 何か 食べましょう。', 'B: ええ、食べましょう。'],
+        lambda: ['この 料理は 大変 おいしいです。'],
+        lambda: ['A: 仕事は どうですか。', 'B: 大変です。とても 疲れました。'],
+        lambda: ['毎朝 公園を 散歩します。'],
+        lambda: ['日曜日 デパートで 買い物しました。'],
+        lambda: ['週末は 家族と レストランで 食事します。'],
+        lambda: ['毎晩 ' + c(['11時', '12時', '10時']) + 'ごろ 寝ます。'],
+        lambda: ['プールで 泳ぎました。'],
+        lambda: ['私の 部屋は 狭いです。広い 部屋が 欲しいです。'],
+        lambda: ['A: いつ 結婚しますか。', 'B: 来年 結婚したいです。'],
+        lambda: ['駅で 友達を 迎えます。'],
+        lambda: ['子どもと 公園で 遊びました。'],
+    ]
+
+
+TMPL2 = {'1': rtmpl13}   # 初級二（minna2-notes.html）的內部課號
+
+
 def build_total(VV, rng, nset=2, target=150):
     """朗讀總表（第99套）＝ 把各課已產好的朗讀輪流抽出來混合。
     這樣每一行都已經有音檔，而且保證每一課都被涵蓋
@@ -568,6 +608,8 @@ rng = random.Random(SEED)
 if LES == '99':
     sets = build_total(VV, rng, NSET if len(sys.argv) > 2 else 2)
 else:
+    if os.path.basename(HTML) == 'minna2-notes.html':
+        TMPL = TMPL2
     assert LES in TMPL, '第%s課還沒有朗讀樣板' % LES
     rows = vd['lessons'].get(LES, [])
     T = TMPL[LES](rows, rng)
